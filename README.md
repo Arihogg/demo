@@ -1,0 +1,333 @@
+# FRAME 帧评 · 游戏资料库
+
+> 好游戏，不止一个分数。
+
+FRAME 是一座为游戏建立的编辑档案。它把 **Metacritic** 与 **IGN** 的媒体评分并排呈现，允许按 **类型、开发商、发行商、制作人 / 主创、平台、年份、最低评分** 交叉筛选，并用更接近游戏杂志、而不是后台管理系统的视觉语言把资料展示出来。
+
+当前版本是「游戏资料库 + 社区内容」的第一阶段：**基础数据、数据库、Mapper 三层、首页、游戏库、游戏详情页、REST API 已全部可运行**。玩家评分、评论与长篇杂谈是下一阶段内容，本轮没有用假数据冒充它们。
+
+## 一眼看成品
+
+| 首页 · 本周封面 | 游戏库 · 多条件筛选 |
+| --- | --- |
+| ![FRAME 首页](docs/screenshots/home-desktop.png) | ![FRAME 游戏库](docs/screenshots/library-desktop.png) |
+
+| 游戏详情 · 评分与主创档案 | 手机端 · 无横向溢出 |
+| --- | --- |
+| ![FRAME 详情页](docs/screenshots/detail-desktop.png) | ![FRAME 手机端游戏库](docs/screenshots/library-mobile.png) |
+
+设计关键词：瑞士编辑排版、超大字号、硬边平面色块、油墨感米白纸张、酸性荧光绿与钴蓝撞色、本地真实游戏封面、Bebas Neue 数字、Instrument Serif 斜体点缀。全部图标与视觉组件为本站手写，不依赖 Bootstrap、Tailwind 或任何 UI 模板。
+
+## 当前已实现
+
+### 页面
+
+- **首页 `/`**
+  - 本期编辑封面：光与影：33号远征队，带 Metacritic 91 / IGN 9.0 独立评分票据
+  - 本周焦点 3 部（MUST PLAY 卡片）
+  - Metacritic 高分榜 TOP 8：MC、IGN 分列，不合成“神秘总分”
+  - 8 个彩色类型入口，直接进入对应的筛选结果
+  - 最近收录 4 部、3 张手写编辑片单
+  - 评分方法说明、数据来源披露、全站页脚
+- **游戏库 `/games`**
+  - 关键词搜索：中文名、英文名、简介、标签、类型名、厂商名、主创名
+  - 侧栏筛选：类型单选、开发商、发行商、制作人 / 主创、平台、年份、Metacritic 最低分、IGN 最低分
+  - 8 个条件可以任意组合（例如「FromSoftware + 动作冒险」只剩《只狼》）
+  - 5 种排序：综合推荐、MC 从高到低、IGN 从高到低、最新发售、名称 A–Z
+  - 服务端分页，每页 12 部，可切换每页 6–24 部（通过 `size` 参数）
+  - 已选条件标签，可单独移除；移除一个条件会保留其余条件与排序
+  - 空结果状态、加载状态、桌面 / 手机两套筛选布局
+- **游戏详情 `/games/{slug}`**
+  - 沉浸式头图 + 600×900 本地封面
+  - 双来源评分面板：数值、满分、评测平台、评测家数、来源外链、快照日期
+  - 三段编辑简介、标签、主创身份、开发商、发行商、平台
+  - 点击标签 / 厂商 / 主创 / 类型都能回到已筛选的游戏库
+  - 相似游戏推荐：先看共享类型数量，再看共享标签与热度
+- **自定义 404 / 500 页面**，不向访问者暴露 Java 堆栈
+- **REST API**：页面与 API 共用同一套 Service / Mapper，规则不分叉
+
+### 后端 / 数据
+
+- Controller → Service → Mapper（MyBatis 接口 + XML）清晰分层，无 `@Controller` 里写 SQL 的情况
+- `GameFilter` 统一清洗页面和 API 的查询参数，排序字段用白名单，避免 ORDER BY 注入
+- 列表查询没有 N+1：1 次 COUNT + 1 次分页主查询 + 6 次 `IN (...)` 批量关联查询，查询次数不随卡片数增加
+- 所有外键关联、筛选列、排序列均建索引；HikariCP 连接池
+- Thymeleaf 服务端渲染首屏 + 原生 JS 渐进增强（无 JS 时导航、表单、链接仍可用）
+- 封面 / 头图 / 字体全部本地静态资源，不依赖外站热链
+- 图片与字体 30 天强缓存，HTML/CSS/JS `must-revalidate`，开启响应压缩
+- `GameFilter`、分页钳制、组合筛选、评分排序、详情装配等 9 个 JUnit 测试
+
+### 基础数据
+
+| 内容 | 数量 |
+| --- | ---: |
+| 游戏 | 24 |
+| 评分记录（MC + IGN 各一行） | 48 |
+| 收录的 Metacritic 媒体评测（`review_count` 汇总） | 1,199 |
+| 游戏类型 | 8 |
+| 平台 | 6 |
+| 玩法 / 题材标签 | 51 |
+| 公司（开发商 / 发行商共用实体） | 35 |
+| 主创 / 制作人 / 总监 | 23 |
+| 编辑主题片单 | 3（共 12 条收录） |
+
+游戏覆盖 2015–2025 年的动作角色扮演、角色扮演、动作冒险、第一人称射击、平台跳跃、Roguelike、策略卡牌、解谜探索等方向，既有《艾尔登法环》《博德之门 3》《荒野大镖客：救赎 2》，也有《动物井》《茧》《小丑牌》《邪恶冥刻》等独立作品，方便演示不同条件组合。
+
+## 运行项目
+
+### 0. 环境
+
+- JDK 17 或更高（本项目在 JDK 26 上通过编译和测试）
+- Maven 3.9+（项目自带 `mvnw.cmd`，也可以直接用已安装的 Maven）
+- MySQL 8.0+（本机已装 MySQL 客户端；当前开发库在 `192.168.31.129:3306`，默认账号 `root / root`，数据库名 `gameatlas`）
+- 无需 Node.js 构建：前端是原生 CSS、JS、Thymeleaf 模板和本地字体文件
+
+### 1. 初始化数据库
+
+在项目根目录执行（Windows PowerShell）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\init-database.ps1
+```
+
+脚本会：
+
+1. 执行 `database/schema.sql`：创建 `gameatlas` 数据库与所有表、索引、外键；
+2. 执行 `database/seed.sql`：导入 24 部游戏及其类型、平台、标签、公司、主创、双来源评分和编辑片单。
+
+脚本是幂等的：重复执行会更新种子资料，**不会删除你后来自己加进去、且不在种子列表中的游戏**。脚本默认与 `application.properties` 使用相同数据库连接，也可用环境变量覆盖（见下一节）。
+
+如果你更习惯 Navicat / MySQL Workbench：先执行 `database/schema.sql`，再执行 `database/seed.sql`。两个文件都是 UTF-8，请确保连接编码是 `utf8mb4`。
+
+### 2. 启动
+
+#### 方式一：在 IntelliJ IDEA 里直接按运行按钮（日常开发推荐）
+
+数据库初始化过之后，不需要敲任何启动命令：
+
+1. 用 IDEA 以 Maven 项目打开项目根目录，等右下角的 Maven 依赖导入完成；
+2. 打开 [FrameApplication.java](src/main/java/com/example/demo/FrameApplication.java)；
+3. 点击 `main` 方法左边的绿色 ▶，选择 **Run 'FrameApplication.main()'**；
+4. 控制台出现 `Started FrameApplication` 后，打开 **http://localhost:8080**。
+
+如果 IDEA 没有自动显示运行按钮：在 Run Configurations 里新建一个 **Application** 配置，Main class 填 `com.example.demo.FrameApplication`，Classpath 选择当前模块，Working directory 选项目根目录。JDK 用 17 或更高版本即可。
+
+`mvn spring-boot:run` 和 `java -jar` 只是另外两种启动方式：前者适合习惯终端的人，后者适合打包部署，或者在没有 IDEA 的环境里运行。IDEA 的绿色三角最后执行的也是 `FrameApplication.main()`。
+
+#### 方式二：命令行 / 打包运行
+
+```powershell
+mvn spring-boot:run
+```
+
+或者打包后运行：
+
+```powershell
+mvn clean package -DskipTests
+java -jar .\target\frame-game-atlas-0.0.1-SNAPSHOT.jar
+```
+
+打开：**http://localhost:8080**
+
+如果 8080 被占用，可以临时换端口。IDEA 里可以在 Run Configuration 的 Environment variables 中设置 `SERVER_PORT=8081`；命令行则是：
+
+```powershell
+$env:SERVER_PORT = "8081"
+mvn spring-boot:run
+```
+
+### 3. 数据库配置
+
+`src/main/resources/application.properties`：
+
+```properties
+spring.datasource.url=${DB_URL:jdbc:mysql://192.168.31.129:3306/gameatlas?useUnicode=true&characterEncoding=UTF-8&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai}
+spring.datasource.username=${DB_USERNAME:root}
+spring.datasource.password=${DB_PASSWORD:root}
+server.port=${SERVER_PORT:8080}
+```
+
+部署或换库时**只需要设置环境变量**，不要改 Java 代码：
+
+| 环境变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `DB_URL` | 上面那条 JDBC URL | 完整 JDBC 地址 |
+| `DB_USERNAME` | `root` | 数据库用户 |
+| `DB_PASSWORD` | `root` | 数据库密码 |
+| `SERVER_PORT` | `8080` | HTTP 端口 |
+| `THYMELEAF_CACHE` | `true` | 开发模板时可设为 `false` |
+
+> 注意：原来的教程 `empdb` 数据库和 `emp` / `dept` 表完全没有改动；新站使用独立数据库 `gameatlas`。
+
+## 代码地图：三层分别在哪
+
+```text
+src/main/java/com/example/demo/
+├── FrameApplication.java          启动类
+├── controller/                    Controller 层：只做 HTTP 参数 / 视图模型 / 状态码
+│   ├── PageController.java        /、/games、/games/{slug}
+│   ├── GameApiController.java     /api/v1/**
+│   ├── PageExceptionHandler.java  页面 404 / 500
+│   └── ApiExceptionHandler.java   JSON 404 / 500
+├── service/                       Service 层：业务规则、事务、批量装配
+│   ├── GameService.java           搜索、分页、详情、相似推荐
+│   └── CatalogService.java        首页、片单、筛选项
+├── mapper/                        Mapper 层：MyBatis 接口，SQL 在 resources/mapper/*.xml
+│   ├── GameMapper.java
+│   └── CatalogMapper.java
+├── model/                         数据库行 / 查询条件（Game、Genre、Score、GameFilter…）
+├── dto/                           页面 / API 的出参对象（GameView、PageResult、HomeViewModel…）
+├── config/WebConfig.java          图片与字体缓存策略
+└── exception/                     GameNotFoundException
+
+src/main/resources/
+├── mapper/GameMapper.xml          动态筛选、白名单排序、分页、批量关联查询
+├── mapper/CatalogMapper.xml       聚合统计、筛选选项、片单
+├── templates/                     Thymeleaf 页面与可复用片段
+├── static/css/frame.css           全站设计系统（含响应式）
+├── static/js/frame.js             移动导航、筛选折叠、排序自动提交、空字段清理
+├── static/images/                 24 张封面、24 张头图、SVG 图标、favicon
+└── static/fonts/                  Noto Sans SC、Archivo、Bebas Neue、Instrument Serif
+
+database/
+├── schema.sql                     建库建表（含索引、外键、字段中文注释）
+└── seed.sql                       24 部游戏的完整种子资料与评分来源
+
+scripts/init-database.ps1          一键初始化 / 更新数据库
+```
+
+### 一个列表请求是怎么走的
+
+以 `GET /games?genre=rpg&developer=larian-studios&sort=mc_desc&page=1` 为例：
+
+1. **PageController** 收到参数 → `GameFilter.from(params)`：去空格、校验数字、排序只接受白名单值、分页大小限制在 6–24；
+2. **GameService.search**：先执行 `gameMapper.count(safeFilter)` 查询总数，再把越界页码钳到最后一页，按 `(page - 1) * size` 查当前页；
+3. **GameMapper** 执行 `findPage`，MyBatis XML 的 `<sql id="GameFilters">` 用 `EXISTS` 处理多对多筛选，`<choose>` 选固定排序 SQL，`LIMIT/OFFSET` 分页；
+4. 拿到当前页的 12 个 `gameId` 后，`GameService.toViews` 一次发 6 条 `IN (...)` 查询，把类型、公司、主创、平台、标签、评分一次取回并按 `gameId` 装进 `GameView`；
+5. Controller 生成“已选条件”标签和移除链接，交给 Thymeleaf 渲染；
+6. 若走 `/api/v1/games`，则第 5 步换成 `ApiResponse<PageResult<GameView>>` 序列化成 JSON，Service / Mapper 完全相同。
+
+### 表之间是什么关系
+
+| 表 | 作用 | 关系 / 设计说明 |
+| --- | --- | --- |
+| `game` | 游戏主表 | `slug` 唯一；包含中文标题、原英文名、一句话钩子、短简介、正文、封面、头图、配色、主线时长、编辑热度、是否焦点 |
+| `genre` + `game_genre` | 类型字典与关联 | 多对多；一部游戏可同时是 Roguelike 和策略卡牌 |
+| `platform` + `game_platform` | 平台字典与关联 | 多对多 |
+| `tag` + `game_tag` | 标签字典与关联 | 多对多；标签目前用于详情标签云与关键词检索 |
+| `company` + `game_company` | 公司实体与角色 | 同一家公司可以既是开发商也是发行商（如 Larian）；`role` 区分 `DEVELOPER` / `PUBLISHER` |
+| `creator` + `game_creator` | 主创与角色 | 一位主创可参与多部游戏（如宫崎英高）；`role_label` 保存本作中的身份，如“游戏总监 / 制作人” |
+| `game_score` | 多来源评分 | **每个来源一行**：`source_code` = `METACRITIC` / `IGN`，带 `score`、`scale`、`review_count`、`platform_label`、`source_url`、`score_date` |
+| `editorial_collection` + `collection_game` | 编辑主题片单 | 与游戏多对多；`note` 是编辑写给这部作品的推荐语 |
+
+为什么把 MC 和 IGN 拆成两张/多行，而不是在 `game` 上直接建 `mc_score`、`ign_score` 两列？
+因为以后接 Steam 好评率、OpenCritic、玩家评分时，只需要往 `game_score` 加一行，不必改动游戏主表和所有列表 SQL。`GameView.getMc()` / `getIgn()` 只是读取时的便捷方法。
+
+### 性能是怎么考虑的
+
+- **索引**：`game.slug` 唯一索引；`release_year` / `popularity` / `featured` 索引；所有关联表都有 `(game_id, 外键)` 与 `(外键, game_id)` 双向索引；`game_score` 有 `(source_code, score)` 索引。筛选子查询都从 `game_id` 等值开始走索引。
+- **不让页面等全表**：COUNT + LIMIT/OFFSET 服务端分页；`size` 上限 24，恶意传 `size=100000` 会回落到 12。
+- **批量关联查询**：`findGenresByGameIds`、`findCompaniesByGameIds` 等都用 `IN`，不按游戏循环查库。
+- **参数绑定**：全部用 `#{}` 预编译占位符，没有 `${}` 字符串拼接；排序只通过 `<choose>` 映射到固定 SQL，不接受任意字段名。
+- **连接复用**：HikariCP 最小空闲 2、最大 12 个连接。
+- **首屏**：Thymeleaf 直出 HTML；封面和头图是本地静态文件并会懒加载；字体只加载页面实际用到的 Unicode 子集。
+- **缓存**：`/images/**` 与 `/fonts/**` 30 天强缓存；JS/CSS 必须重新验证，改样式刷新即生效。
+
+## REST API
+
+统一响应信封：`{ "success": true, "data": ..., "message": "ok" }`；失败时 HTTP 状态码和 `success=false` 同时生效。
+
+| 方法与路径 | 说明 |
+| --- | --- |
+| `GET /api/v1/games` | 条件查询 + 排序 + 分页 |
+| `GET /api/v1/games/{slug}` | 游戏详情；不存在返回 404 JSON |
+| `GET /api/v1/filters` | 所有筛选项与数量：类型、开发商、发行商、主创、平台、年份 |
+| `GET /api/v1/home` | 首页使用的全部数据（焦点、高分榜、新收录、类型、片单、统计） |
+
+`/api/v1/games` 支持的查询参数：
+
+| 参数 | 示例 | 说明 |
+| --- | --- | --- |
+| `keyword` | `Hades`、`开放世界`、`FromSoftware` | 模糊搜索游戏中文名 / 原英文名 / 简介 / 标签 / 类型 / 厂商 / 主创 |
+| `genre` | `rpg` | 类型 slug（来自 `/api/v1/filters`） |
+| `developer` | `fromsoftware` | 开发商 slug |
+| `publisher` | `bethesda-softworks` | 发行商 slug |
+| `creator` | `hidetaka-miyazaki` | 主创 slug |
+| `platform` | `switch` | 平台 slug |
+| `year` | `2024` | 发售年份 |
+| `minMc` | `90` | Metacritic 最低分（百分制） |
+| `minIgn` | `90` | IGN 最低分（**百分制存储**，90 即页面上的 9.0） |
+| `sort` | `mc_desc` | `recommended`（默认）/ `mc_desc` / `ign_desc` / `release_desc` / `title_asc` |
+| `page` | `1` | 页码，从 1 开始；越界会钳到最后一页 |
+| `size` | `12` | 每页条数，6–24；其他值回落到 12 |
+
+示例：
+
+```bash
+curl "http://localhost:8080/api/v1/games?developer=fromsoftware&genre=action-adventure&size=24"
+curl "http://localhost:8080/api/v1/games?minMc=90&sort=mc_desc"
+curl "http://localhost:8080/api/v1/games/elden-ring"
+curl "http://localhost:8080/api/v1/filters"
+```
+
+页面筛选栏中的下拉选项、类型计数、年份列表都是 `/api/v1/filters` 的同一份数据结构，以后要换 Vue / React / 小程序前端，可以直接复用这组接口。
+
+## 数据口径与版权说明（请一定看）
+
+- 这是**学习与作品集性质**的项目，不是 Metacritic 或 IGN 的官方产品，也不代表它们的观点。
+- 种子中 24 部游戏的 **Metacritic 分数是 PC 版的媒体均分**，`review_count` 取整理时公开页面的“基于 N 家媒体评测”；**IGN 分数按该媒体实际评测的平台记录**（有些是 PS4 / PS5 版，已写入 `platform_label`）。同一游戏不同平台口碑不同，所以页面在分数旁明确标注了版本。
+- 分数是 **2026-12-26 的公开页面静态快照**，不是实时同步接口，之后可能变动。每条记录的 `source_url` 都可追溯；正式上线前应接入官方授权 API 或取得许可。
+- 中文简介、短评、片单推荐语为编辑撰写；游戏封面与头图来自 Steam 商店公开素材 CDN，并已下载到项目内，不依赖运行时外链。游戏名称、封面、商标、字体版权归各原权利人所有；字体使用 SIL Open Font License（许可证见 `docs/licenses/`）。
+- 没有玩家评分 / 评论 / 文章数据，因为功能还没做；页面上的“下一阶段”也只作为明确标注的路线图出现，不伪造社区 UGC。
+
+## 下一阶段怎么接着做
+
+目前的结构已经把「资料域」和未来的「社区域」分开了。建议下一轮新增独立的表，复用现有 `GameService.getGamesByIds`：
+
+```text
+app_user             用户、昵称、头像、密码哈希、状态
+game_review          用户对游戏的一条评分 / 短评：user_id, game_id, rating(1–10), content,
+                     status(审核状态), created_at；UNIQUE(user_id, game_id)
+article              长文：id, author_id, title, slug, cover, excerpt, body(Markdown),
+                     status, published_at
+article_game         文章提到的游戏：article_id, game_id, display_order, note
+```
+
+文章正文可以存 Markdown，渲染时做白名单；文章末尾的“本文提到的游戏”只需：
+
+```sql
+SELECT g.id, g.slug, g.title_zh, g.cover_url, ag.note
+FROM article_game ag JOIN game g ON g.id = ag.game_id
+WHERE ag.article_id = ? ORDER BY ag.display_order;
+```
+
+直接复用同一套游戏卡片与 `/games/{slug}` 跳转。用户评分建议单独计算、单独展示，**不要写进 `game_score`**，避免将媒体评分与玩家评分混成同一个口径。
+
+本轮未实现：登录注册、玩家评分 / 评论、文章编辑器、文章页、后台管理。当前重点是先把“游戏资料与筛选”打牢。
+
+## 验证记录
+
+- `mvn test`：9 个 JUnit 测试通过（6 个连接真实 `gameatlas` 的集成测试 + 3 个查询参数单测）；需要数据库已初始化。
+- 浏览器端到端验收：Edge / Chromium，桌面 1440×1000 与手机 390×844；覆盖首页 → 类型筛选、开发商 + 类型组合、移除条件保留排序、排序 / 分页、空结果、详情 → 标签 / 开发商 / 主创入口、404 页面、手机导航与筛选折叠、无横向溢出、无破图与无控制台错误。
+- API 契约验收：298 个断言覆盖筛选、组合、排序稳定性、分页钳制、非法参数、SQL 注入式关键词、404 JSON、24 部游戏详情与三段简介。
+
+## 常用命令
+
+```powershell
+# 初始化 / 更新基础数据
+powershell -ExecutionPolicy Bypass -File .\scripts\init-database.ps1
+
+# 跑测试
+mvn test
+
+# 开发模式启动
+mvn spring-boot:run
+
+# 打包并运行
+mvn clean package -DskipTests
+java -jar .\target\frame-game-atlas-0.0.1-SNAPSHOT.jar
+```
+
+---
+
+**FRAME 帧评** · 认真玩游戏，也认真谈论它。

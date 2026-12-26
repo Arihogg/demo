@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+  FRAME 游戏资料库 · 目录数据
+  只负责聚合统计、筛选项、片单等「全局」数据；游戏列表在 GameMapper.xml。
+-->
+<mapper namespace="com.example.demo.mapper.CatalogMapper">
+
+    <select id="findGenresWithCounts" resultType="com.example.demo.model.Genre">
+        SELECT ge.id, ge.slug, ge.name, ge.name_en, ge.description, ge.accent_color,
+               ge.display_order, COUNT(gg.game_id) AS game_count
+        FROM genre ge
+        LEFT JOIN game_genre gg ON gg.genre_id = ge.id
+        GROUP BY ge.id, ge.slug, ge.name, ge.name_en, ge.description, ge.accent_color, ge.display_order
+        ORDER BY ge.display_order ASC
+    </select>
+
+    <select id="findCompanyOptions" resultType="com.example.demo.dto.FilterOption">
+        SELECT co.slug AS value, co.name AS label, COUNT(gc.game_id) AS `count`
+        FROM company co
+        JOIN game_company gc ON gc.company_id = co.id AND gc.role = #{role}
+        GROUP BY co.id, co.slug, co.name
+        ORDER BY `count` DESC, co.name ASC
+    </select>
+
+    <select id="findCreatorOptions" resultType="com.example.demo.dto.FilterOption">
+        SELECT cr.slug AS value, cr.name AS label, COUNT(gcr.game_id) AS `count`
+        FROM creator cr
+        JOIN game_creator gcr ON gcr.creator_id = cr.id
+        GROUP BY cr.id, cr.slug, cr.name
+        ORDER BY `count` DESC, cr.name ASC
+    </select>
+
+    <select id="findPlatformOptions" resultType="com.example.demo.dto.FilterOption">
+        SELECT p.slug AS value, p.name AS label, COUNT(gp.game_id) AS `count`
+        FROM platform p
+        JOIN game_platform gp ON gp.platform_id = p.id
+        GROUP BY p.id, p.slug, p.name, p.display_order
+        ORDER BY p.display_order ASC
+    </select>
+
+    <select id="findYearOptions" resultType="com.example.demo.dto.FilterOption">
+        SELECT CAST(g.release_year AS CHAR) AS value, CAST(g.release_year AS CHAR) AS label, COUNT(*) AS `count`
+        FROM game g
+        GROUP BY g.release_year
+        ORDER BY g.release_year DESC
+    </select>
+
+    <select id="getStats" resultType="com.example.demo.dto.CatalogStats">
+        SELECT
+            (SELECT COUNT(*) FROM game) AS game_count,
+            (SELECT COALESCE(SUM(gs.review_count), 0) FROM game_score gs WHERE gs.source_code = 'METACRITIC') AS critic_review_count,
+            (SELECT COUNT(*) FROM genre) AS genre_count,
+            (SELECT COUNT(*) FROM creator) AS creator_count,
+            (SELECT COUNT(*) FROM company) AS company_count
+    </select>
+
+    <select id="findCollections" resultType="com.example.demo.model.EditorialCollection">
+        SELECT id, slug, title, subtitle, description, accent_color, display_order
+        FROM editorial_collection
+        ORDER BY display_order ASC, id ASC
+    </select>
+
+    <select id="findCollectionGameLinks" resultType="com.example.demo.model.CollectionGameLink">
+        SELECT collection_id, game_id, display_order, note
+        FROM collection_game
+        ORDER BY collection_id ASC, display_order ASC
+    </select>
+
+</mapper>

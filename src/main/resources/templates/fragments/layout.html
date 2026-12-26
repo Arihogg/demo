@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title, description)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title}">FRAME 帧评｜游戏，不止分数。</title>
+    <meta name="description" th:content="${description}">
+    <meta name="theme-color" content="#F4F0E6">
+    <meta property="og:site_name" content="FRAME 帧评">
+    <meta property="og:title" th:content="${title}">
+    <meta property="og:description" th:content="${description}">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
+    <link rel="preload" th:href="@{/fonts/noto-sans-sc/files/noto-sans-sc-chinese-simplified-wght-normal-1.woff2}"
+          as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" th:href="@{/fonts/noto-sans-sc/noto-sans-sc.css}">
+    <link rel="stylesheet" th:href="@{/css/frame.css}">
+</head>
+<body>
+
+<!-- 顶部公告条：细窄的通栏，给整站一个“编辑部刊物”的基调 -->
+<header th:fragment="header(activeNav)" class="site-header" id="top">
+    <div class="announce">
+        <div class="container announce-inner">
+            <span class="announce-main"><span class="announce-dot"></span> VOL. 01 — 2026 冬季刊</span>
+            <span class="announce-quote">游戏，不止分数。</span>
+            <span class="announce-meta">Metacritic × IGN · 双评分档案</span>
+        </div>
+    </div>
+    <div class="container header-inner">
+        <a class="brand" th:href="@{/}" aria-label="FRAME 帧评首页">
+            <span class="brand-mark" aria-hidden="true"><span></span></span>
+            <span class="brand-type">
+                <strong>FRAME</strong>
+                <small>帧评 / GAME ATLAS</small>
+            </span>
+        </a>
+
+        <nav class="site-nav" id="site-nav" aria-label="主导航">
+            <form class="mobile-search" th:action="@{/games}" method="get" role="search">
+                <label class="sr-only" for="mobile-keyword">搜索游戏</label>
+                <input id="mobile-keyword" type="search" name="keyword" placeholder="搜索游戏、主创…" autocomplete="off">
+                <button type="submit" aria-label="搜索">
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-search}"></use></svg>
+                </button>
+            </form>
+            <a th:href="@{/}" th:classappend="${activeNav == 'home'} ? ' is-active'">发现</a>
+            <a th:href="@{/games}" th:classappend="${activeNav == 'games'} ? ' is-active'">游戏库</a>
+            <a th:href="@{/} + '#collections'">编辑片单</a>
+            <a th:href="@{/} + '#manifesto'">评分说明</a>
+        </nav>
+
+        <div class="header-tools">
+            <form class="header-search" th:action="@{/games}" method="get" role="search">
+                <label class="sr-only" for="header-keyword">搜索游戏</label>
+                <input id="header-keyword" type="search" name="keyword" placeholder="搜索游戏 / 主创" autocomplete="off">
+                <button type="submit" aria-label="搜索">
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-search}"></use></svg>
+                </button>
+            </form>
+            <button type="button" class="menu-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="打开导航菜单">
+                <svg class="icon icon-menu" aria-hidden="true"><use th:href="@{/images/icons.svg#i-menu}"></use></svg>
+                <svg class="icon icon-close" aria-hidden="true"><use th:href="@{/images/icons.svg#i-close}"></use></svg>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- 全站页脚 -->
+<footer th:fragment="footer" class="site-footer">
+    <div class="container">
+        <div class="footer-top">
+            <div class="footer-brand-col">
+                <a class="brand brand--light" th:href="@{/}" aria-label="FRAME 帧评首页">
+                    <span class="brand-mark" aria-hidden="true"><span></span></span>
+                    <span class="brand-type">
+                        <strong>FRAME</strong>
+                        <small>帧评 / GAME ATLAS</small>
+                    </span>
+                </a>
+                <p class="footer-statement">一座给游戏、也给认真谈论游戏的人的编辑档案。<br>先从分数出发，但不在这里停下。</p>
+                <a class="footer-mail" href="mailto:hello@frame.example">hello@frame.example <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-up-right}"></use></svg></a>
+            </div>
+            <div class="footer-col">
+                <h3>探索 / EXPLORE</h3>
+                <a th:href="@{/games}">全部游戏 <span>24</span></a>
+                <a th:href="@{/games} + '?sort=mc_desc'">Metacritic 高分榜</a>
+                <a th:href="@{/games} + '?sort=release_desc'">最新发售</a>
+                <a th:href="@{/} + '#collections'">编辑片单</a>
+            </div>
+            <div class="footer-col">
+                <h3>资料 / SOURCES</h3>
+                <a href="https://www.metacritic.com/" target="_blank" rel="noopener noreferrer">Metacritic <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-external}"></use></svg></a>
+                <a href="https://www.ign.com/" target="_blank" rel="noopener noreferrer">IGN <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-external}"></use></svg></a>
+                <a th:href="@{/} + '#manifesto'">评分方法</a>
+                <a th:href="@{/api/v1/games}" target="_blank">开放 API <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-external}"></use></svg></a>
+            </div>
+            <div class="footer-col footer-note-col">
+                <h3>一则小字 / NOTE</h3>
+                <p>FRAME 是学习与作品集性质的游戏资料库。评分整理自公开页面快照，按评测平台分开展示；封面、游戏名与商标版权归原权利人所有。</p>
+                <p class="footer-stamp">SNAPSHOT · 2026.12.26</p>
+            </div>
+        </div>
+        <div class="footer-wordmark" aria-hidden="true">FRAME</div>
+        <div class="footer-bottom">
+            <span>© 2026 FRAME 帧评 · 认真玩游戏，也认真谈论它。</span>
+            <span class="footer-built">SPRING BOOT · MYBATIS · THYMELEAF</span>
+            <a class="back-top" href="#top">回到顶部 <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-up}"></use></svg></a>
+        </div>
+    </div>
+</footer>
+
+<th:block th:fragment="scripts">
+    <script th:src="@{/js/frame.js}" defer></script>
+</th:block>
+</body>
+</html>

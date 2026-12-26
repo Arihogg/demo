@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+  FRAME 游戏资料库 · 游戏查询
+  维护提示：
+    1. 筛选条件集中在 GameFilters 中，findPage 与 count 共用，避免两处条件漂移。
+    2. 用户传来的排序值不会直接拼接：ORDER BY 只通过 choose 选择固定 SQL。
+    3. 关联表批量查询都使用 IN (...)，由 Service 一次传入当前页的 gameId。
+-->
+<mapper namespace="com.example.demo.mapper.GameMapper">
+
+    <sql id="GameColumns">
+        g.id, g.slug, g.title, g.title_zh, g.tagline, g.summary, g.description,
+        g.release_date, g.release_year, g.cover_url, g.hero_url, g.accent_color,
+        g.average_hours, g.popularity, g.featured, g.featured_rank
+    </sql>
+
+    <!-- 所有筛选条件。子查询通过以 g.id 为起点的关联列命中各表的组合索引。 -->
+    <sql id="GameFilters">
+        <if test="filter.keyword != null and filter.keyword != ''">
+            AND (
+                g.title_zh LIKE CONCAT('%', #{filter.keyword}, '%')
+                OR g.title LIKE CONCAT('%', #{filter.keyword}, '%')
+                OR g.tagline LIKE CONCAT('%', #{filter.keyword}, '%')
+                OR g.summary LIKE CONCAT('%', #{filter.keyword}, '%')
+                OR EXISTS (
+                    SELECT 1 FROM game_tag kgt
+                    JOIN tag kt ON kt.id = kgt.tag_id
+                    WHERE kgt.game_id = g.id AND kt.name LIKE CONCAT('%', #{filter.keyword}, '%')
+                )
+                OR EXISTS (
+                    SELECT 1 FROM game_genre kgg
+                    JOIN genre kge ON kge.id = kgg.genre_id
+                    WHERE kgg.game_id = g.id AND kge.name LIKE CONCAT('%', #{filter.keyword}, '%')
+                )
+                OR EXISTS (
+                    SELECT 1 FROM game_company kgc
+                    JOIN company kco ON kco.id = kgc.company_id
+                    WHERE kgc.game_id = g.id AND kco.name LIKE CONCAT('%', #{filter.keyword}, '%')
+                )
+                OR EXISTS (
+                    SELECT 1 FROM game_creator kgcr
+                    JOIN creator kcr ON kcr.id = kgcr.creator_id
+                    WHERE kgcr.game_id = g.id AND kcr.name LIKE CONCAT('%', #{filter.keyword}, '%')
+                )
+            )
+        </if>
+        <if test="filter.genre != null and filter.genre != ''">
+            AND EXISTS (
+                SELECT 1 FROM game_genre fg
+                JOIN genre fge ON fge.id = fg.genre_id
+                WHERE fg.game_id = g.id AND fge.slug = #{filter.genre}
+            )
+        </if>
+        <if test="filter.platform != null and filter.platform != ''">
+            AND EXISTS (
+                SELECT 1 FROM game_platform fp
+                JOIN platform fpl ON fpl.id = fp.platform_id
+                WHERE fp.game_id = g.id AND fpl.slug = #{filter.platform}
+            )
+        </if>
+        <if test="filter.developer != null and filter.developer != ''">
+            AND EXISTS (
+                SELECT 1 FROM game_company fdc
+                JOIN company fco ON fco.id = fdc.company_id
+                WHERE fdc.game_id = g.id AND fdc.role = 'DEVELOPER' AND fco.slug = #{filter.developer}
+            )
+        </if>
+        <if test="filter.publisher != null and filter.publisher != ''">
+            AND EXISTS (
+                SELECT 1 FROM game_company fpc
+                JOIN company fpo ON fpo.id = fpc.company_id
+                WHERE fpc.game_id = g.id AND fpc.role = 'PUBLISHER' AND fpo.slug = #{filter.publisher}
+            )
+        </if>
+        <if test="filter.creator != null and filter.creator != ''">
+            AND EXISTS (
+                SELECT 1 FROM game_creator fcr
+                JOIN creator fct ON fct.id = fcr.creator_id
+                WHERE fcr.game_id = g.id AND fct.slug = #{filter.creator}
+            )
+        </if>
+        <if test="filter.year != null">
+            AND g.release_year = #{filter.year}
+        </if>
+        <if test="filter.minMc != null">
+            AND EXISTS (
+                SELECT 1 FROM game_score fmc
+                WHERE fmc.game_id = g.id AND fmc.source_code = 'METACRITIC' AND fmc.score &gt;= #{filter.minMc}
+            )
+        </if>
+        <if test="filter.minIgn != null">
+            AND EXISTS (
+                SELECT 1 FROM game_score fis
+                WHERE fis.game_id = g.id AND fis.source_code = 'IGN' AND fis.score &gt;= #{filter.minIgn}
+            )
+        </if>
+    </sql>
+
+    <select id="findPage" resultType="com.example.demo.model.Game">
+        SELECT <include refid="GameColumns"/>
+        FROM game g
+        <where>
+            <include refid="GameFilters"/>
+        </where>
+        ORDER BY
+        <choose>
+            <when test="filter.sort == 'mc_desc'">
+                (SELECT fs.score FROM game_score fs WHERE fs.game_id = g.id AND fs.source_code = 'METACRITIC') DESC,
+                g.popularity DESC, g.id ASC
+            </when>
+            <when test="filter.sort == 'ign_desc'">
+                (SELECT fs.score FROM game_score fs WHERE fs.game_id = g.id AND fs.source_code = 'IGN') DESC,
+                g.popularity DESC, g.id ASC
+            </when>
+            <when test="filter.sort == 'release_desc'">
+                g.release_date DESC, g.id ASC
+            </when>
+            <when test="filter.sort == 'title_asc'">
+                g.title_zh ASC, g.id ASC
+            </when>
+            <otherwise>
+                g.popularity DESC, g.release_date DESC, g.id ASC
+            </otherwise>
+        </choose>
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM game g
+        <where>
+            <include refid="GameFilters"/>
+        </where>
+    </select>
+
+    <select id="findBySlug" resultType="com.example.demo.model.Game">
+        SELECT <include refid="GameColumns"/>
+        FROM game g
+        WHERE g.slug = #{slug}
+    </select>
+
+    <select id="findFeatured" resultType="com.example.demo.model.Game">
+        SELECT <include refid="GameColumns"/>
+        FROM game g
+        WHERE g.featured = 1
+        ORDER BY g.featured_rank ASC, g.id ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="findTopRated" resultType="com.example.demo.model.Game">
+        SELECT <include refid="GameColumns"/>
+        FROM game g
+        ORDER BY
+            COALESCE((SELECT fs.score FROM game_score fs WHERE fs.game_id = g.id AND fs.source_code = 'METACRITIC'), 0) DESC,
+            COALESCE((SELECT fs.score FROM game_score fs WHERE fs.game_id = g.id AND fs.source_code = 'IGN'), 0) DESC,
+            g.popularity DESC, g.id ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="findLatest" resultType="com.example.demo.model.Game">
+        SELECT <include refid="GameColumns"/>
+        FROM game g
+        ORDER BY g.release_date DESC, g.id ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="findByIds" resultType="com.example.demo.model.Game">
+        SELECT <include refid="GameColumns"/>
+        FROM game g
+        WHERE g.id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="findSimilar" resultType="com.example.demo.model.Game">
+        SELECT <include refid="GameColumns"/>
+        FROM game g
+        WHERE g.id != #{gameId}
+        ORDER BY
+        <if test="genreSlugs != null and genreSlugs.size() > 0">
+            (SELECT COUNT(*) FROM game_genre sg2
+             JOIN genre sge2 ON sge2.id = sg2.genre_id
+             WHERE sg2.game_id = g.id AND sge2.slug IN
+             <foreach collection="genreSlugs" item="slug" open="(" separator="," close=")">
+                 #{slug}
+             </foreach>) DESC,
+            (SELECT COUNT(*) FROM game_tag st2
+             WHERE st2.game_id = g.id
+               AND st2.tag_id IN (SELECT st1.tag_id FROM game_tag st1 WHERE st1.game_id = #{gameId})) DESC,
+        </if>
+            g.popularity DESC, g.release_date DESC, g.id ASC
+        LIMIT #{limit}
+    </select>
+
+    <!-- ============ 列表页 / 详情页的批量关联查询 ============ -->
+
+    <select id="findGenresByGameIds" resultType="com.example.demo.model.Genre">
+        SELECT gg.game_id, ge.id, ge.slug, ge.name, ge.name_en, ge.description,
+               ge.accent_color, ge.display_order
+        FROM game_genre gg
+        JOIN genre ge ON ge.id = gg.genre_id
+        WHERE gg.game_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+        ORDER BY gg.game_id ASC, ge.display_order ASC
+    </select>
+
+    <select id="findCompaniesByGameIds" resultType="com.example.demo.model.CompanyRef">
+        SELECT gc.game_id, co.id, co.slug, co.name, gc.role
+        FROM game_company gc
+        JOIN company co ON co.id = gc.company_id
+        WHERE gc.game_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+        ORDER BY gc.game_id ASC, gc.role ASC, co.name ASC
+    </select>
+
+    <select id="findCreatorsByGameIds" resultType="com.example.demo.model.CreatorRef">
+        SELECT gcr.game_id, cr.id, cr.slug, cr.name, gcr.role_label, gcr.display_order
+        FROM game_creator gcr
+        JOIN creator cr ON cr.id = gcr.creator_id
+        WHERE gcr.game_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+        ORDER BY gcr.game_id ASC, gcr.display_order ASC
+    </select>
+
+    <select id="findPlatformsByGameIds" resultType="com.example.demo.model.PlatformRef">
+        SELECT gp.game_id, p.id, p.slug, p.name, p.short_name, p.display_order
+        FROM game_platform gp
+        JOIN platform p ON p.id = gp.platform_id
+        WHERE gp.game_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+        ORDER BY gp.game_id ASC, p.display_order ASC
+    </select>
+
+    <select id="findTagsByGameIds" resultType="com.example.demo.model.TagRef">
+        SELECT gt.game_id, t.id, t.slug, t.name
+        FROM game_tag gt
+        JOIN tag t ON t.id = gt.tag_id
+        WHERE gt.game_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+        ORDER BY gt.game_id ASC, t.id ASC
+    </select>
+
+    <select id="findScoresByGameIds" resultType="com.example.demo.model.Score">
+        SELECT gs.id, gs.game_id, gs.source_code, gs.score, gs.scale, gs.review_count,
+               gs.platform_label, gs.source_url, gs.score_date
+        FROM game_score gs
+        WHERE gs.game_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+        ORDER BY gs.game_id ASC, FIELD(gs.source_code, 'METACRITIC', 'IGN'), gs.id ASC
+    </select>
+
+</mapper>
