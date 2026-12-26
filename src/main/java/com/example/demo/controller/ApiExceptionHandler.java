@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /** REST API 异常：始终返回统一 JSON 信封，不返回 HTML 错误页。 */
-@RestControllerAdvice(assignableTypes = GameApiController.class)
+@RestControllerAdvice(assignableTypes = {GameApiController.class, MusicApiController.class})
 public class ApiExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
 

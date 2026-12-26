@@ -5,7 +5,7 @@
 </head>
 <body class="page-games">
 <a class="skip-link" href="#main">跳到主要内容</a>
-<header th:replace="~{fragments/layout :: header(${activeNav})}"></header>
+<header th:replace="~{fragments/layout :: siteHeader(${activeNav})}"></header>
 
 <main id="main">
     <!-- 游戏库刊头 -->
@@ -51,7 +51,7 @@
                     </div>
                     <button class="filter-mobile-toggle" type="button" aria-expanded="false" aria-controls="filter-fields">
                         <span>展开 / 收起筛选条件</span>
-                        <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-chevron-down}"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-chevron-down}"></use></svg>
                     </button>
                     <div class="filter-fields" id="filter-fields">
                         <div class="filter-group">
@@ -60,7 +60,7 @@
                                 <input id="filter-keyword" type="search" name="keyword"
                                        th:value="${catalog.filter.keyword}"
                                        placeholder="游戏名、厂商、主创…" autocomplete="off">
-                                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-search}"></use></svg>
+                                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-search}"></use></svg>
                             </div>
                         </div>
 
@@ -91,7 +91,7 @@
                                             th:selected="${catalog.filter.developer == option.value}"
                                             th:text="|${option.label} (${option.count})|">FromSoftware (2)</option>
                                 </select>
-                                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-chevron-down}"></use></svg>
+                                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-chevron-down}"></use></svg>
                             </div>
                         </div>
 
@@ -105,7 +105,7 @@
                                             th:selected="${catalog.filter.publisher == option.value}"
                                             th:text="|${option.label} (${option.count})|">Larian Studios (1)</option>
                                 </select>
-                                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-chevron-down}"></use></svg>
+                                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-chevron-down}"></use></svg>
                             </div>
                         </div>
 
@@ -119,7 +119,7 @@
                                             th:selected="${catalog.filter.creator == option.value}"
                                             th:text="|${option.label} (${option.count})|">Hidetaka Miyazaki (2)</option>
                                 </select>
-                                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-chevron-down}"></use></svg>
+                                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-chevron-down}"></use></svg>
                             </div>
                         </div>
 
@@ -134,7 +134,7 @@
                                                 th:selected="${catalog.filter.platform == option.value}"
                                                 th:text="|${option.label} (${option.count})|">PC (24)</option>
                                     </select>
-                                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-chevron-down}"></use></svg>
+                                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-chevron-down}"></use></svg>
                                 </div>
                             </div>
                             <div class="filter-group">
@@ -147,7 +147,7 @@
                                                 th:selected="${catalog.filter.yearValue == option.value}"
                                                 th:text="${option.label}">2025</option>
                                     </select>
-                                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-chevron-down}"></use></svg>
+                                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-chevron-down}"></use></svg>
                                 </div>
                             </div>
                         </div>
@@ -163,7 +163,7 @@
                                         <option value="90" th:selected="${catalog.filter.minMcValue == '90'}">90 分及以上</option>
                                         <option value="95" th:selected="${catalog.filter.minMcValue == '95'}">95 分及以上</option>
                                     </select>
-                                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-chevron-down}"></use></svg>
+                                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-chevron-down}"></use></svg>
                                 </div>
                             </div>
                             <div class="filter-group">
@@ -176,7 +176,7 @@
                                         <option value="90" th:selected="${catalog.filter.minIgnValue == '90'}">9.0 分及以上</option>
                                         <option value="95" th:selected="${catalog.filter.minIgnValue == '95'}">9.5 分及以上</option>
                                     </select>
-                                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-chevron-down}"></use></svg>
+                                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-chevron-down}"></use></svg>
                                 </div>
                             </div>
                         </div>
@@ -184,7 +184,7 @@
                         <div class="filter-actions">
                             <button class="btn btn--primary btn--block" type="submit">
                                 应用筛选
-                                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-right}"></use></svg>
+                                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-arrow-right}"></use></svg>
                             </button>
                             <a class="filter-reset" th:href="@{/games}">清除全部条件</a>
                         </div>
@@ -211,7 +211,7 @@
                                             th:selected="${catalog.filter.sort == entry.key}"
                                             th:text="${entry.value}">综合推荐</option>
                                 </select>
-                                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-chevron-down}"></use></svg>
+                                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-chevron-down}"></use></svg>
                             </span>
                         </label>
                     </div>
@@ -222,7 +222,7 @@
                            th:href="@{/games} + ${active.removeQuery}"
                            th:aria-label="'移除条件：' + ${active.label}">
                             <span th:text="${active.label}">类型：角色扮演</span>
-                            <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-close}"></use></svg>
+                            <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-close}"></use></svg>
                         </a>
                         <a class="clear-all" th:href="@{/games}">全部清除</a>
                     </div>
@@ -240,7 +240,7 @@
                         <p>试着放宽评分、换一个年份，或者清除关键词再找一次。当前库里一共有 <strong th:text="${stats.gameCount}">24</strong> 部作品。</p>
                         <a class="btn btn--primary" th:href="@{/games}">
                             清除条件，重新逛逛
-                            <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-right}"></use></svg>
+                            <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-arrow-right}"></use></svg>
                         </a>
                     </div>
 
@@ -248,7 +248,7 @@
                         <a class="page-btn page-btn--nav" th:classappend="${!catalog.page.hasPrevious} ? ' is-disabled'"
                            th:href="@{/games} + ${catalog.filter.queryStringForPage(catalog.page.hasPrevious ? catalog.page.page - 1 : 1)}"
                            th:aria-disabled="${!catalog.page.hasPrevious} ? 'true' : null">
-                            <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-left}"></use></svg>
+                            <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-arrow-left}"></use></svg>
                             <span>上一页</span>
                         </a>
                         <div class="page-numbers">
@@ -262,7 +262,7 @@
                            th:href="@{/games} + ${catalog.filter.queryStringForPage(catalog.page.hasNext ? catalog.page.page + 1 : catalog.page.page)}"
                            th:aria-disabled="${!catalog.page.hasNext} ? 'true' : null">
                             <span>下一页</span>
-                            <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-right}"></use></svg>
+                            <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-arrow-right}"></use></svg>
                         </a>
                     </nav>
                 </div>
@@ -272,6 +272,7 @@
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
+<aside th:replace="~{fragments/layout :: musicPlayer}"></aside>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>
 </html>

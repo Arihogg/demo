@@ -5,7 +5,7 @@
 </head>
 <body class="page-error">
 <a class="skip-link" href="#main">跳到主要内容</a>
-<header th:replace="~{fragments/layout :: header('error')}"></header>
+<header th:replace="~{fragments/layout :: siteHeader('error')}"></header>
 
 <main id="main" class="error-main">
     <div class="container error-grid">
@@ -27,6 +27,7 @@
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
+<aside th:replace="~{fragments/layout :: musicPlayer}"></aside>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>
 </html>

@@ -5,7 +5,7 @@
 </head>
 <body class="page-home">
 <a class="skip-link" href="#main">跳到主要内容</a>
-<header th:replace="~{fragments/layout :: header(${activeNav})}"></header>
+<header th:replace="~{fragments/layout :: siteHeader(${activeNav})}"></header>
 
 <main id="main">
     <!-- ================= HERO ================= -->
@@ -25,11 +25,11 @@
                 <div class="hero-actions">
                     <a class="btn btn--primary" th:href="@{/games}">
                         浏览全部游戏
-                        <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-right}"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-arrow-right}"></use></svg>
                     </a>
                     <a class="btn btn--text" href="#shortlist">
                         看看本周精选
-                        <svg class="icon icon--down" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-right}"></use></svg>
+                        <svg class="icon icon--down" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-arrow-right}"></use></svg>
                     </a>
                 </div>
                 <dl class="hero-stats">
@@ -88,7 +88,7 @@
                     <a class="hero-ticket-title" th:href="@{/games/{slug}(slug=${hero.game.slug})}">
                         <span th:text="${hero.primaryGenre.name}">角色扮演</span>
                         <b th:text="${hero.game.titleZh}">光与影：33号远征队</b>
-                        <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-up-right}"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-arrow-up-right}"></use></svg>
                     </a>
                 </div>
 
@@ -98,7 +98,7 @@
                     <span>VOL. 01</span>
                 </div>
                 <span class="hero-spark" aria-hidden="true">
-                    <svg class="icon"><use th:href="@{/images/icons.svg#i-spark}"></use></svg>
+                    <svg class="icon"><use th:href="@{/images/icons-v2.svg#i-spark}"></use></svg>
                 </span>
             </div>
         </div>
@@ -146,7 +146,7 @@
                             <span class="spotlight-label">FRAME PICK</span>
                         </div>
                         <span class="spotlight-view">查看档案
-                            <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-up-right}"></use></svg>
+                            <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-arrow-up-right}"></use></svg>
                         </span>
                     </a>
                     <div class="spotlight-body">
@@ -181,7 +181,7 @@
                 </p>
                 <a class="text-link text-link--acid" th:href="@{/games(sort='mc_desc')}">
                     在游戏库按 MC 评分排序
-                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-right}"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-arrow-right}"></use></svg>
                 </a>
                 <div class="ranking-big-number" aria-hidden="true">TOP<br><span>08</span></div>
             </div>
@@ -239,7 +239,7 @@
                         <span class="genre-count" th:text="|${genre.gameCount} 部作品|">5 部作品</span>
                     </div>
                     <span class="genre-arrow" aria-hidden="true">
-                        <svg class="icon"><use th:href="@{/images/icons.svg#i-arrow-up-right}"></use></svg>
+                        <svg class="icon"><use th:href="@{/images/icons-v2.svg#i-arrow-up-right}"></use></svg>
                     </span>
                 </a>
             </div>
@@ -256,7 +256,7 @@
                 </div>
                 <a class="text-link" th:href="@{/games(sort='release_desc')}">
                     按发售时间浏览全部
-                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-right}"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-arrow-right}"></use></svg>
                 </a>
             </header>
 
@@ -279,7 +279,7 @@
                             <span>IGN <b th:text="${game.ign.scoreText}">9.0</b></span>
                         </span>
                     </span>
-                    <svg class="icon latest-arrow" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-up-right}"></use></svg>
+                    <svg class="icon latest-arrow" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-arrow-up-right}"></use></svg>
                 </a>
             </div>
         </div>
@@ -324,7 +324,7 @@
                     </ul>
                     <div class="collection-footer">
                         <span th:text="|${item.entries.size()} 部作品|">4 部作品</span>
-                        <span>点击封面或片名查看 <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-up-right}"></use></svg></span>
+                        <span>点击封面或片名查看 <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-arrow-up-right}"></use></svg></span>
                     </div>
                 </article>
             </div>
@@ -371,7 +371,7 @@
                 </p>
                 <a class="btn btn--primary" th:href="@{/games}">
                     开始探索游戏库
-                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-right}"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-arrow-right}"></use></svg>
                 </a>
             </div>
         </div>
@@ -379,6 +379,7 @@
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
+<aside th:replace="~{fragments/layout :: musicPlayer}"></aside>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>
 </html>

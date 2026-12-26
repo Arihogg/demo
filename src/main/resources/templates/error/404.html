@@ -5,7 +5,7 @@
 </head>
 <body class="page-error">
 <a class="skip-link" href="#main">跳到主要内容</a>
-<header th:replace="~{fragments/layout :: header(${activeNav})}"></header>
+<header th:replace="~{fragments/layout :: siteHeader(${activeNav})}"></header>
 
 <main id="main" class="error-main">
     <div class="container error-grid">
@@ -21,7 +21,7 @@
             <div class="error-actions">
                 <a class="btn btn--primary" th:href="@{/games}">
                     回到游戏库
-                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-right}"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-arrow-right}"></use></svg>
                 </a>
                 <a class="btn btn--outline" th:href="@{/}">回到首页</a>
             </div>
@@ -30,6 +30,7 @@
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
+<aside th:replace="~{fragments/layout :: musicPlayer}"></aside>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>
 </html>

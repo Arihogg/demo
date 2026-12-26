@@ -18,12 +18,16 @@ com\example\demo\model\TagRef.class
 com\example\demo\model\CreatorRef.class
 com\example\demo\model\Game.class
 com\example\demo\mapper\CatalogMapper.class
+com\example\demo\controller\MusicApiController.class
 com\example\demo\model\EditorialCollection.class
 com\example\demo\model\Genre.class
 com\example\demo\dto\HomeViewModel.class
 com\example\demo\model\GameFilter.class
+com\example\demo\model\MusicTrack.class
+com\example\demo\service\MusicService.class
 com\example\demo\dto\PageResult.class
 com\example\demo\exception\GameNotFoundException.class
+com\example\demo\mapper\MusicMapper.class
 com\example\demo\model\CompanyRef.class
 com\example\demo\controller\ApiExceptionHandler.class
 com\example\demo\service\CatalogService.class

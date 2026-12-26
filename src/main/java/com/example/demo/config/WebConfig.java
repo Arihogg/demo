@@ -23,5 +23,9 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addResourceHandler("/fonts/**")
                 .addResourceLocations("classpath:/static/fonts/")
                 .setCacheControl(mediaCache);
+        // 音频也要支持浏览器 Range 请求（拖动进度条）；Spring 静态资源处理器会自动处理。
+        registry.addResourceHandler("/audio/**")
+                .addResourceLocations("classpath:/static/audio/")
+                .setCacheControl(mediaCache);
     }
 }

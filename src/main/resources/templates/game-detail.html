@@ -5,7 +5,7 @@
 </head>
 <body class="page-detail">
 <a class="skip-link" href="#main">跳到主要内容</a>
-<header th:replace="~{fragments/layout :: header(${activeNav})}"></header>
+<header th:replace="~{fragments/layout :: siteHeader(${activeNav})}"></header>
 
 <main id="main" th:with="view=${detail.game}, game=${detail.game.game}" th:style="'--accent:' + ${game.accentColor}">
     <!-- 沉浸式头图：左侧是标题与封面，右侧用横版游戏头图做压暗背景 -->
@@ -136,7 +136,7 @@
                                 <span th:text="|基于 ${score.reviewCount} 家媒体评测|">基于 63 家媒体评测</span>
                                 <span th:text="|评测版本：${score.platformLabel}|">评测版本：PC</span>
                                 <a th:href="${score.sourceUrl}" target="_blank" rel="noopener noreferrer">
-                                    查看来源 <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-external}"></use></svg>
+                                    查看来源 <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-external}"></use></svg>
                                 </a>
                             </div>
                         </div>
@@ -152,7 +152,7 @@
                                 <span>单一媒体评分</span>
                                 <span th:text="|评测平台：${score.platformLabel}|">评测平台：PC</span>
                                 <a th:href="${score.sourceUrl}" target="_blank" rel="noopener noreferrer">
-                                    查看来源 <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-external}"></use></svg>
+                                    查看来源 <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-external}"></use></svg>
                                 </a>
                             </div>
                         </div>
@@ -207,7 +207,7 @@
                     </dl>
 
                     <a class="btn btn--outline btn--block detail-back-btn" th:href="@{/games}">
-                        <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-left}"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-arrow-left}"></use></svg>
                         回到游戏库
                     </a>
                 </aside>
@@ -223,7 +223,7 @@
                     <a class="text-link" th:if="${view.primaryGenre != null}"
                        th:href="@{/games(genre=${view.primaryGenre.slug})}">
                         查看全部「<span th:text="${view.primaryGenre.name}">动作角色扮演</span>」
-                        <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-right}"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-arrow-right}"></use></svg>
                     </a>
                 </header>
                 <div class="game-grid game-grid--three">
@@ -237,6 +237,7 @@
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
+<aside th:replace="~{fragments/layout :: musicPlayer}"></aside>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>
 </html>

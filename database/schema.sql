@@ -177,3 +177,30 @@ CREATE TABLE IF NOT EXISTS collection_game (
   CONSTRAINT fk_collection_game_collection FOREIGN KEY (collection_id) REFERENCES editorial_collection (id) ON DELETE CASCADE,
   CONSTRAINT fk_collection_game_game FOREIGN KEY (game_id) REFERENCES game (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='片单收录的游戏';
+
+CREATE TABLE IF NOT EXISTS music_track (
+  id                INT UNSIGNED    NOT NULL AUTO_INCREMENT,
+  slug              VARCHAR(100)    NOT NULL COMMENT 'URL / 前端播放器使用的唯一标识',
+  title             VARCHAR(180)    NOT NULL COMMENT '曲名',
+  artist            VARCHAR(160)    NOT NULL COMMENT '作者署名',
+  vibe              VARCHAR(160)    NOT NULL COMMENT '中文氛围注脚，如“雨夜出租车 · 钢琴与大提琴”',
+  description       VARCHAR(600)    NOT NULL COMMENT '编辑撰写的听感说明',
+  instruments       VARCHAR(255)    NOT NULL COMMENT '主要乐器',
+  audio_url         VARCHAR(255)    NOT NULL COMMENT '站内静态音频路径',
+  cover_url         VARCHAR(255)    NOT NULL COMMENT '站内静态封面路径',
+  duration_seconds  SMALLINT UNSIGNED NOT NULL COMMENT '音频时长，单位：秒',
+  bpm               SMALLINT UNSIGNED DEFAULT NULL,
+  musical_key       VARCHAR(30)     DEFAULT NULL,
+  license_code      VARCHAR(40)     NOT NULL DEFAULT 'CC BY 4.0',
+  license_url       VARCHAR(255)    NOT NULL,
+  source_url        VARCHAR(500)    NOT NULL COMMENT '原始曲目页面，便于署名与核查',
+  attribution       VARCHAR(600)    NOT NULL COMMENT '完整署名文本，CC BY 要求保留',
+  released_at       DATE            DEFAULT NULL,
+  display_order     TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  active            TINYINT(1)      NOT NULL DEFAULT 1 COMMENT '是否出现在播放器播放列表中',
+  created_at        TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at        TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_music_track_slug (slug),
+  KEY idx_music_track_active (active, display_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='FRAME 电台曲目与版权署名';

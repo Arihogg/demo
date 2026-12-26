@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- FRAME RADIO：只读取 active = 1 的曲目，播放顺序由 display_order 决定。 -->
+<mapper namespace="com.example.demo.mapper.MusicMapper">
+
+    <select id="findActiveTracks" resultType="com.example.demo.model.MusicTrack">
+        SELECT id, slug, title, artist, vibe, description, instruments, audio_url, cover_url,
+               duration_seconds, bpm, musical_key, license_code, license_url, source_url,
+               attribution, released_at, display_order, active
+        FROM music_track
+        WHERE active = 1
+        ORDER BY display_order ASC, id ASC
+    </select>
+
+</mapper>

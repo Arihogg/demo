@@ -4,7 +4,7 @@
 
 FRAME 是一座为游戏建立的编辑档案。它把 **Metacritic** 与 **IGN** 的媒体评分并排呈现，允许按 **类型、开发商、发行商、制作人 / 主创、平台、年份、最低评分** 交叉筛选，并用更接近游戏杂志、而不是后台管理系统的视觉语言把资料展示出来。
 
-当前版本是「游戏资料库 + 社区内容」的第一阶段：**基础数据、数据库、Mapper 三层、首页、游戏库、游戏详情页、REST API 已全部可运行**。玩家评分、评论与长篇杂谈是下一阶段内容，本轮没有用假数据冒充它们。
+当前版本在「游戏资料库」之上，又加入了 **FRAME RADIO 常驻音乐播放器** 与 **无刷新异步导航（PJAX / History API + View Transitions）**：正在播放的音乐不会因为站内换页、筛选、分页或浏览器前进后退而中断。玩家评分、评论与长篇杂谈仍是下一阶段内容，本轮没有用假数据冒充它们。
 
 ## 一眼看成品
 
@@ -16,9 +16,24 @@ FRAME 是一座为游戏建立的编辑档案。它把 **Metacritic** 与 **IGN*
 | --- | --- |
 | ![FRAME 详情页](docs/screenshots/detail-desktop.png) | ![FRAME 手机端游戏库](docs/screenshots/library-mobile.png) |
 
+| FRAME RADIO · 常驻音乐浮标 | 展开队列 · 切歌与 CC BY 署名 |
+| --- | --- |
+| ![播放中的 FRAME RADIO](docs/screenshots/music-player.png) | ![FRAME RADIO 播放队列](docs/screenshots/music-queue.png) |
+
 设计关键词：瑞士编辑排版、超大字号、硬边平面色块、油墨感米白纸张、酸性荧光绿与钴蓝撞色、本地真实游戏封面、Bebas Neue 数字、Instrument Serif 斜体点缀。全部图标与视觉组件为本站手写，不依赖 Bootstrap、Tailwind 或任何 UI 模板。
 
 ## 当前已实现
+
+### 异步导航与常驻音乐（本轮新增）
+
+- **无刷新换页**：点站内链接、点筛选、提交页内搜索、改排序、翻页、点已选标签时，`frame.js` 用 `fetch` 取回下一张完整 HTML，只替换 `<main>`，页头、页脚、音频元素与播放队列完全不动。
+- **History API**：`pushState` 记录浏览历史，`popstate` 处理浏览器前进 / 后退；后退还能恢复离开前的滚动位置。刷新页面或在地址栏直接打开时，仍然走 Thymeleaf 服务端渲染，没启用 JS 时也能正常使用。
+- **预取加速**：鼠标停留在链接上（或键盘聚焦）约 90ms 后，在后台预取下一张页面的 HTML，最多缓存 8 页、15 秒内有效；点击时常常已经准备好。顶部有细进度条，页面有 `aria-live` 播报与“加载失败回退普通导航”的保险。
+- **View Transitions**：支持的浏览器会在替换 `<main>` 时做一次很轻的淡入，`prefers-reduced-motion: reduce` 时自动关闭。
+- **FRAME RADIO 播放器**：右下角常驻浮标，显示曲名、作者与中文氛围注脚；支持播放 / 暂停、上一首、下一首、进度拖动、静音、自动连播、随机起点恢复（同一标签页 `sessionStorage`）与系统媒体控制（Media Session API）。
+- **完整播放队列与版权面板**：点封面或队列按钮展开，4 首曲目可切换；展开“完整署名文本”能看到每首歌的 CC BY 4.0 attribution、原始发布页与许可证链接。
+- **4 首真实 CC BY 4.0 背景音乐**：FreeVibeVault 的钢琴 / 爵士 / 大提琴 / 长笛 / 尼龙弦 / 钢片琴曲目，全部下载到站内 `static/audio`，不依赖外站热链或第三方播放器。逐首署名见 [docs/MUSIC_CREDITS.md](docs/MUSIC_CREDITS.md)。
+- **为什么换页不断**：`<audio>` 位于所有页面共享的 `<aside id="frame-player">` 中，在 `<main>` 之外；换页只替换 main，音频 DOM 节点不重建，所以播放进度天然连续。页面真实刷新 / 关闭标签仍会重新加载，这是浏览器行为，不是功能缺陷。
 
 ### 页面
 
@@ -55,7 +70,8 @@ FRAME 是一座为游戏建立的编辑档案。它把 **Metacritic** 与 **IGN*
 - Thymeleaf 服务端渲染首屏 + 原生 JS 渐进增强（无 JS 时导航、表单、链接仍可用）
 - 封面 / 头图 / 字体全部本地静态资源，不依赖外站热链
 - 图片与字体 30 天强缓存，HTML/CSS/JS `must-revalidate`，开启响应压缩
-- `GameFilter`、分页钳制、组合筛选、评分排序、详情装配等 9 个 JUnit 测试
+- 音频 / 封面也站内缓存，音频通过 Spring 静态资源处理器支持 `Range` 请求（`206 Partial Content`）
+- `GameFilter`、分页钳制、组合筛选、评分排序、详情装配、电台曲目与授权字段等 10 个 JUnit 测试
 
 ### 基础数据
 
@@ -70,6 +86,7 @@ FRAME 是一座为游戏建立的编辑档案。它把 **Metacritic** 与 **IGN*
 | 公司（开发商 / 发行商共用实体） | 35 |
 | 主创 / 制作人 / 总监 | 23 |
 | 编辑主题片单 | 3（共 12 条收录） |
+| FRAME RADIO 背景音乐（CC BY 4.0） | 4 |
 
 游戏覆盖 2015–2025 年的动作角色扮演、角色扮演、动作冒险、第一人称射击、平台跳跃、Roguelike、策略卡牌、解谜探索等方向，既有《艾尔登法环》《博德之门 3》《荒野大镖客：救赎 2》，也有《动物井》《茧》《小丑牌》《邪恶冥刻》等独立作品，方便演示不同条件组合。
 
@@ -166,32 +183,43 @@ src/main/java/com/example/demo/
 ├── FrameApplication.java          启动类
 ├── controller/                    Controller 层：只做 HTTP 参数 / 视图模型 / 状态码
 │   ├── PageController.java        /、/games、/games/{slug}
-│   ├── GameApiController.java     /api/v1/**
+│   ├── GameApiController.java     /api/v1/games、/filters、/home
+│   ├── MusicApiController.java    /api/v1/music/tracks
 │   ├── PageExceptionHandler.java  页面 404 / 500
 │   └── ApiExceptionHandler.java   JSON 404 / 500
 ├── service/                       Service 层：业务规则、事务、批量装配
 │   ├── GameService.java           搜索、分页、详情、相似推荐
-│   └── CatalogService.java        首页、片单、筛选项
+│   ├── CatalogService.java        首页、片单、筛选项
+│   └── MusicService.java          播放列表与授权数据
 ├── mapper/                        Mapper 层：MyBatis 接口，SQL 在 resources/mapper/*.xml
 │   ├── GameMapper.java
-│   └── CatalogMapper.java
-├── model/                         数据库行 / 查询条件（Game、Genre、Score、GameFilter…）
+│   ├── CatalogMapper.java
+│   └── MusicMapper.java
+├── model/                         数据库行 / 查询条件（Game、Genre、Score、GameFilter、MusicTrack…）
 ├── dto/                           页面 / API 的出参对象（GameView、PageResult、HomeViewModel…）
-├── config/WebConfig.java          图片与字体缓存策略
+├── config/WebConfig.java          图片、字体与音频缓存策略
 └── exception/                     GameNotFoundException
 
 src/main/resources/
 ├── mapper/GameMapper.xml          动态筛选、白名单排序、分页、批量关联查询
 ├── mapper/CatalogMapper.xml       聚合统计、筛选选项、片单
+├── mapper/MusicMapper.xml         启用中的电台曲目
 ├── templates/                     Thymeleaf 页面与可复用片段
 ├── static/css/frame.css           全站设计系统（含响应式）
-├── static/js/frame.js             移动导航、筛选折叠、排序自动提交、空字段清理
-├── static/images/                 24 张封面、24 张头图、SVG 图标、favicon
+├── static/js/frame.js             SPA 式异步导航、History、预取、移动导航、表单
+├── static/js/player.js            常驻播放器、队列、版权、Media Session
+├── static/audio/                  4 首本地 MP3（FreeVibeVault / CC BY 4.0）
+├── static/images/                 24 张游戏封面、24 张头图、4 张音乐封面、SVG 图标
 └── static/fonts/                  Noto Sans SC、Archivo、Bebas Neue、Instrument Serif
 
 database/
 ├── schema.sql                     建库建表（含索引、外键、字段中文注释）
-└── seed.sql                       24 部游戏的完整种子资料与评分来源
+└── seed.sql                       24 部游戏 + 4 首电台曲目与完整署名
+
+docs/
+├── MUSIC_CREDITS.md               CC BY 4.0 逐首署名、许可与来源核查
+├── screenshots/                   桌面 / 手机端效果截图
+└── licenses/                      4 套站内字体的 SIL OFL 许可证
 
 scripts/init-database.ps1          一键初始化 / 更新数据库
 ```
@@ -219,6 +247,7 @@ scripts/init-database.ps1          一键初始化 / 更新数据库
 | `creator` + `game_creator` | 主创与角色 | 一位主创可参与多部游戏（如宫崎英高）；`role_label` 保存本作中的身份，如“游戏总监 / 制作人” |
 | `game_score` | 多来源评分 | **每个来源一行**：`source_code` = `METACRITIC` / `IGN`，带 `score`、`scale`、`review_count`、`platform_label`、`source_url`、`score_date` |
 | `editorial_collection` + `collection_game` | 编辑主题片单 | 与游戏多对多；`note` 是编辑写给这部作品的推荐语 |
+| `music_track` | FRAME RADIO 曲目与版权 | 站内音频 / 封面路径、时长、BPM、调性、乐器、`source_url`、`license_code`、`license_url`、`attribution` |
 
 为什么把 MC 和 IGN 拆成两张/多行，而不是在 `game` 上直接建 `mc_score`、`ign_score` 两列？
 因为以后接 Steam 好评率、OpenCritic、玩家评分时，只需要往 `game_score` 加一行，不必改动游戏主表和所有列表 SQL。`GameView.getMc()` / `getIgn()` 只是读取时的便捷方法。
@@ -231,7 +260,9 @@ scripts/init-database.ps1          一键初始化 / 更新数据库
 - **参数绑定**：全部用 `#{}` 预编译占位符，没有 `${}` 字符串拼接；排序只通过 `<choose>` 映射到固定 SQL，不接受任意字段名。
 - **连接复用**：HikariCP 最小空闲 2、最大 12 个连接。
 - **首屏**：Thymeleaf 直出 HTML；封面和头图是本地静态文件并会懒加载；字体只加载页面实际用到的 Unicode 子集。
-- **缓存**：`/images/**` 与 `/fonts/**` 30 天强缓存；JS/CSS 必须重新验证，改样式刷新即生效。
+- **换页不等整页重绘**：同源链接命中 hover 预取缓存时无需再等网络；没命中时也只取回下一张 HTML 再替换 main，页面滚动、焦点和标题由 `frame.js` 接管，音频元素不动。
+- **缓存**：`/images/**`、`/fonts/**` 与 `/audio/**` 30 天强缓存；音频支持 Range / 206 边下边播；JS/CSS 必须重新验证，改样式刷新即生效。
+- **图标雪碧图**：SVG 雪碧图用带版本号的文件名（当前 `icons-v2.svg`），避免 30 天图片缓存让旧页面缺新图标；以后往雪碧图加 symbol 时，也要一起升文件名并替换模板引用。
 
 ## REST API
 
@@ -243,6 +274,7 @@ scripts/init-database.ps1          一键初始化 / 更新数据库
 | `GET /api/v1/games/{slug}` | 游戏详情；不存在返回 404 JSON |
 | `GET /api/v1/filters` | 所有筛选项与数量：类型、开发商、发行商、主创、平台、年份 |
 | `GET /api/v1/home` | 首页使用的全部数据（焦点、高分榜、新收录、类型、片单、统计） |
+| `GET /api/v1/music/tracks` | FRAME RADIO 启用中的播放列表：曲名、作者、音频 / 封面、时长、许可与完整署名 |
 
 `/api/v1/games` 支持的查询参数：
 
@@ -268,9 +300,30 @@ curl "http://localhost:8080/api/v1/games?developer=fromsoftware&genre=action-adv
 curl "http://localhost:8080/api/v1/games?minMc=90&sort=mc_desc"
 curl "http://localhost:8080/api/v1/games/elden-ring"
 curl "http://localhost:8080/api/v1/filters"
+curl "http://localhost:8080/api/v1/music/tracks"
 ```
 
 页面筛选栏中的下拉选项、类型计数、年份列表都是 `/api/v1/filters` 的同一份数据结构，以后要换 Vue / React / 小程序前端，可以直接复用这组接口。
+
+### 异步导航怎么做到“换页不断歌”
+
+```text
+第一次打开任意页面
+  └─ 服务端返回完整 HTML：固定页头 + <main> + 固定页脚 + <aside id="frame-player"> + JS
+
+用户点击站内链接 / 提交筛选表单
+  └─ frame.js 拦截默认跳转 → fetch 下一张完整 HTML
+       └─ DOMParser 解析 → 只把新的 <main> 替换进来
+            ├─ pushState 更新地址
+            ├─ 更新 <title> / meta / body class / 导航高亮
+            ├─ 重新绑定新 main 中的筛选折叠与排序事件
+            └─ 滚动、焦点、aria-live 播报
+
+播放器
+  └─ #frame-audio 在 main 外，自始至终是同一个 DOM 节点 → 音频继续推进
+```
+
+如果直接刷新、在新标签页打开或在地址栏输入，浏览器自然会重新创建文档，播放器会从暂停状态开始；但只要是在站内点击链接 / 表单，换页就不会打断播放。播放器自己只会在初始化时请求一次 `/api/v1/music/tracks`，后续所有换页都不再重复拉取列表。
 
 ## 数据口径与版权说明（请一定看）
 
@@ -278,6 +331,7 @@ curl "http://localhost:8080/api/v1/filters"
 - 种子中 24 部游戏的 **Metacritic 分数是 PC 版的媒体均分**，`review_count` 取整理时公开页面的“基于 N 家媒体评测”；**IGN 分数按该媒体实际评测的平台记录**（有些是 PS4 / PS5 版，已写入 `platform_label`）。同一游戏不同平台口碑不同，所以页面在分数旁明确标注了版本。
 - 分数是 **2026-12-26 的公开页面静态快照**，不是实时同步接口，之后可能变动。每条记录的 `source_url` 都可追溯；正式上线前应接入官方授权 API 或取得许可。
 - 中文简介、短评、片单推荐语为编辑撰写；游戏封面与头图来自 Steam 商店公开素材 CDN，并已下载到项目内，不依赖运行时外链。游戏名称、封面、商标、字体版权归各原权利人所有；字体使用 SIL Open Font License（许可证见 `docs/licenses/`）。
+- FRAME RADIO 的 4 首曲目由 **FreeVibeVault** 以 **CC BY 4.0** 授权；MP3 与封面同样站内保存、未作修改。每首歌的作者、原始发布页、许可证链接、完整 attribution 文本保存在 `music_track` 中，前端版权面板与 [docs/MUSIC_CREDITS.md](docs/MUSIC_CREDITS.md) 都可见。使用或分发项目时请保留署名与许可证链接。
 - 没有玩家评分 / 评论 / 文章数据，因为功能还没做；页面上的“下一阶段”也只作为明确标注的路线图出现，不伪造社区 UGC。
 
 ## 下一阶段怎么接着做
@@ -303,13 +357,15 @@ WHERE ag.article_id = ? ORDER BY ag.display_order;
 
 直接复用同一套游戏卡片与 `/games/{slug}` 跳转。用户评分建议单独计算、单独展示，**不要写进 `game_score`**，避免将媒体评分与玩家评分混成同一个口径。
 
-本轮未实现：登录注册、玩家评分 / 评论、文章编辑器、文章页、后台管理。当前重点是先把“游戏资料与筛选”打牢。
+本轮未实现：登录注册、玩家评分 / 评论、文章编辑器、文章页、后台管理。当前重点是“游戏资料与筛选”，并已加入异步导航与常驻音乐；社区 UGC 仍留待下一阶段。
 
 ## 验证记录
 
-- `mvn test`：9 个 JUnit 测试通过（6 个连接真实 `gameatlas` 的集成测试 + 3 个查询参数单测）；需要数据库已初始化。
-- 浏览器端到端验收：Edge / Chromium，桌面 1440×1000 与手机 390×844；覆盖首页 → 类型筛选、开发商 + 类型组合、移除条件保留排序、排序 / 分页、空结果、详情 → 标签 / 开发商 / 主创入口、404 页面、手机导航与筛选折叠、无横向溢出、无破图与无控制台错误。
-- API 契约验收：298 个断言覆盖筛选、组合、排序稳定性、分页钳制、非法参数、SQL 注入式关键词、404 JSON、24 部游戏详情与三段简介。
+- `mvn test`：10 个 JUnit 测试通过（7 个连接真实 `gameatlas` 的集成测试 + 3 个查询参数单测）；包含电台 4 首曲目的数量、顺序、作者与 CC BY 字段校验；需要数据库已初始化。
+- 本轮浏览器专项验收（Edge / Chromium，桌面 1440×1000 与手机 390×844）：112 个断言通过。覆盖播放 / 暂停、自动连播、队列切歌、上一首 / 下一首、进度与静音、完整署名、hover 预取、筛选 / 组合筛选 / 标签移除 / 排序 / 分页 / 搜索 的异步提交、浏览器后退与前进、音乐元素跨页保持同一 DOM 节点且 `currentTime` 持续推进、手机端菜单 / 筛选 / 播放器、无横向溢出与无控制台错误。
+- 无 JavaScript 降级：手机端筛选表单仍可提交，播放器按设计隐藏；`prefers-reduced-motion` 下关闭 View Transition 与装饰动画。
+- 响应式 / 无 JS 专项：88 个断言通过，覆盖 320 / 360 / 390 / 768 / 1024 / 1280 六档宽度；首页、游戏库、详情页无横向溢出，浮标与播放队列均不越出视口；禁用 JS 时手机端导航与筛选表单仍可用。
+- API 回归：261 个断言通过，覆盖筛选、组合、排序、分页钳制、非法参数、注入式关键词、404 JSON、24 部游戏详情与三段简介；以及 `/api/v1/music/tracks` 的 4 首曲目、顺序、时长、完整授权字段、封面存在性与 MP3 Range / 206。
 
 ## 常用命令
 

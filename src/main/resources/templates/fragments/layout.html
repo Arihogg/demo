@@ -19,7 +19,7 @@
 <body>
 
 <!-- 顶部公告条：细窄的通栏，给整站一个“编辑部刊物”的基调 -->
-<header th:fragment="header(activeNav)" class="site-header" id="top">
+<header th:fragment="siteHeader(activeNav)" class="site-header" id="top">
     <div class="announce">
         <div class="container announce-inner">
             <span class="announce-main"><span class="announce-dot"></span> VOL. 01 — 2026 冬季刊</span>
@@ -41,11 +41,13 @@
                 <label class="sr-only" for="mobile-keyword">搜索游戏</label>
                 <input id="mobile-keyword" type="search" name="keyword" placeholder="搜索游戏、主创…" autocomplete="off">
                 <button type="submit" aria-label="搜索">
-                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-search}"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-search}"></use></svg>
                 </button>
             </form>
-            <a th:href="@{/}" th:classappend="${activeNav == 'home'} ? ' is-active'">发现</a>
-            <a th:href="@{/games}" th:classappend="${activeNav == 'games'} ? ' is-active'">游戏库</a>
+            <a th:href="@{/}" data-nav="home" th:classappend="${activeNav == 'home'} ? ' is-active'"
+               th:attr="aria-current=${activeNav == 'home'} ? 'page' : null">发现</a>
+            <a th:href="@{/games}" data-nav="games" th:classappend="${activeNav == 'games'} ? ' is-active'"
+               th:attr="aria-current=${activeNav == 'games'} ? 'page' : null">游戏库</a>
             <a th:href="@{/} + '#collections'">编辑片单</a>
             <a th:href="@{/} + '#manifesto'">评分说明</a>
         </nav>
@@ -55,12 +57,12 @@
                 <label class="sr-only" for="header-keyword">搜索游戏</label>
                 <input id="header-keyword" type="search" name="keyword" placeholder="搜索游戏 / 主创" autocomplete="off">
                 <button type="submit" aria-label="搜索">
-                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-search}"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-search}"></use></svg>
                 </button>
             </form>
             <button type="button" class="menu-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="打开导航菜单">
-                <svg class="icon icon-menu" aria-hidden="true"><use th:href="@{/images/icons.svg#i-menu}"></use></svg>
-                <svg class="icon icon-close" aria-hidden="true"><use th:href="@{/images/icons.svg#i-close}"></use></svg>
+                <svg class="icon icon-menu" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-menu}"></use></svg>
+                <svg class="icon icon-close" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-close}"></use></svg>
             </button>
         </div>
     </div>
@@ -79,7 +81,7 @@
                     </span>
                 </a>
                 <p class="footer-statement">一座给游戏、也给认真谈论游戏的人的编辑档案。<br>先从分数出发，但不在这里停下。</p>
-                <a class="footer-mail" href="mailto:hello@frame.example">hello@frame.example <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-up-right}"></use></svg></a>
+                <a class="footer-mail" href="mailto:hello@frame.example">hello@frame.example <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-arrow-up-right}"></use></svg></a>
             </div>
             <div class="footer-col">
                 <h3>探索 / EXPLORE</h3>
@@ -90,10 +92,10 @@
             </div>
             <div class="footer-col">
                 <h3>资料 / SOURCES</h3>
-                <a href="https://www.metacritic.com/" target="_blank" rel="noopener noreferrer">Metacritic <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-external}"></use></svg></a>
-                <a href="https://www.ign.com/" target="_blank" rel="noopener noreferrer">IGN <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-external}"></use></svg></a>
+                <a href="https://www.metacritic.com/" target="_blank" rel="noopener noreferrer">Metacritic <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-external}"></use></svg></a>
+                <a href="https://www.ign.com/" target="_blank" rel="noopener noreferrer">IGN <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-external}"></use></svg></a>
                 <a th:href="@{/} + '#manifesto'">评分方法</a>
-                <a th:href="@{/api/v1/games}" target="_blank">开放 API <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-external}"></use></svg></a>
+                <a th:href="@{/api/v1/games}" target="_blank">开放 API <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-external}"></use></svg></a>
             </div>
             <div class="footer-col footer-note-col">
                 <h3>一则小字 / NOTE</h3>
@@ -105,13 +107,88 @@
         <div class="footer-bottom">
             <span>© 2026 FRAME 帧评 · 认真玩游戏，也认真谈论它。</span>
             <span class="footer-built">SPRING BOOT · MYBATIS · THYMELEAF</span>
-            <a class="back-top" href="#top">回到顶部 <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-up}"></use></svg></a>
+            <a class="back-top" href="#top">回到顶部 <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-up}"></use></svg></a>
         </div>
     </div>
 </footer>
 
+<!--
+  FRAME RADIO · 常驻音乐播放器
+  关键：它位于 <main> 之外。异步导航只会替换 <main>，所以 <audio> 与当前播放状态不会被重建。
+-->
+<aside th:fragment="musicPlayer" class="music-player" id="frame-player" aria-label="FRAME RADIO 背景音乐播放器" data-state="idle">
+    <audio id="frame-audio" preload="metadata"></audio>
+
+    <section class="player-queue" id="player-queue" aria-label="播放列表与音乐版权" hidden>
+        <header class="player-queue-head">
+            <div>
+                <p class="player-queue-kicker">FRAME RADIO <span>/</span> <span id="player-track-total">04 TRACKS</span></p>
+                <h2>把音量调低，<br>把这一页调慢。</h2>
+            </div>
+            <button type="button" class="player-close" data-player="close-queue" aria-label="关闭播放列表">
+                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-close}"></use></svg>
+            </button>
+        </header>
+        <div class="player-queue-scroll">
+            <p class="player-queue-note">爵士钢琴、大提琴与一点点雨声。挑一首，或者让它自己往下播。</p>
+            <ol class="player-track-list" id="player-track-list"></ol>
+            <div class="player-credit">
+                <span class="player-credit-kicker">MUSIC CREDITS / CC BY 4.0</span>
+                <p>本电台曲目由 <a href="https://freevibevault.com" target="_blank" rel="noopener noreferrer">FreeVibeVault</a> 创作，以 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> 授权；站内音频与封面未作修改。点击每首曲目旁的 ↗ 可回到原始发布页。</p>
+            </div>
+            <button type="button" class="player-credits-toggle" data-player="toggle-credits" aria-expanded="false" aria-controls="player-credits">
+                <span>查看完整署名文本</span>
+                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-chevron-down}"></use></svg>
+            </button>
+            <div class="player-credits" id="player-credits" hidden></div>
+        </div>
+    </section>
+
+    <div class="player-dock">
+        <button type="button" class="player-cover" data-player="toggle-queue" aria-label="打开播放列表与音乐版权" aria-expanded="false" aria-controls="player-queue">
+            <img id="player-cover-img" src="/images/music/quiet-reflections.jpg" alt="" width="80" height="80">
+            <span class="player-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </button>
+
+        <div class="player-meta">
+            <span class="player-station"><i class="player-status-dot"></i> FRAME RADIO <span id="player-status-label">TUNING</span></span>
+            <strong class="player-title" id="player-title">正在调频…</strong>
+            <span class="player-artist" id="player-artist">FreeVibeVault · CC BY 4.0</span>
+        </div>
+
+        <div class="player-controls">
+            <button type="button" class="player-btn player-prev" data-player="prev" aria-label="上一首">
+                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-prev}"></use></svg>
+            </button>
+            <button type="button" class="player-btn player-play" data-player="play" aria-label="播放背景音乐" aria-pressed="false">
+                <svg class="icon icon-play" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-play}"></use></svg>
+                <svg class="icon icon-pause" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-pause}"></use></svg>
+            </button>
+            <button type="button" class="player-btn player-next" data-player="next" aria-label="下一首">
+                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-next}"></use></svg>
+            </button>
+            <button type="button" class="player-btn player-queue-toggle" data-player="toggle-queue" aria-label="打开播放列表与音乐版权" aria-expanded="false" aria-controls="player-queue">
+                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-list}"></use></svg>
+                <span id="player-count">04</span>
+            </button>
+        </div>
+
+        <div class="player-progress">
+            <span class="player-time" id="player-current">0:00</span>
+            <label class="sr-only" for="player-seek">播放进度</label>
+            <input id="player-seek" class="player-seek" type="range" min="0" max="100" step="0.1" value="0" aria-valuetext="0:00 / 0:00">
+            <span class="player-time" id="player-duration">0:00</span>
+            <button type="button" class="player-btn player-mute" data-player="mute" aria-label="静音" aria-pressed="false">
+                <svg class="icon icon-volume" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-volume}"></use></svg>
+                <svg class="icon icon-volume-off" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-volume-off}"></use></svg>
+            </button>
+        </div>
+    </div>
+</aside>
+
 <th:block th:fragment="scripts">
     <script th:src="@{/js/frame.js}" defer></script>
+    <script th:src="@{/js/player.js}" defer></script>
 </th:block>
 </body>
 </html>

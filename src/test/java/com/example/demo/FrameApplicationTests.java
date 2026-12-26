@@ -7,8 +7,10 @@ import com.example.demo.dto.HomeViewModel;
 import com.example.demo.dto.PageResult;
 import com.example.demo.exception.GameNotFoundException;
 import com.example.demo.model.GameFilter;
+import com.example.demo.model.MusicTrack;
 import com.example.demo.service.CatalogService;
 import com.example.demo.service.GameService;
+import com.example.demo.service.MusicService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,6 +36,9 @@ class FrameApplicationTests {
 
     @Autowired
     private CatalogService catalogService;
+
+    @Autowired
+    private MusicService musicService;
 
     @Test
     void homeHasCuratedSectionsAndRealStats() {
@@ -112,5 +117,18 @@ class FrameApplicationTests {
         assertEquals(36, options.getGenres().stream().mapToInt(genre -> genre.getGameCount().intValue()).sum());
         assertTrue(options.getDevelopers().stream().anyMatch(option ->
                 "fromsoftware".equals(option.getValue()) && option.getCount() == 2));
+    }
+
+    @Test
+    void radioPlaylistHasFourOrderedCcByTracks() {
+        List<MusicTrack> playlist = musicService.getPlaylist();
+        assertEquals(4, playlist.size());
+        assertEquals("quiet-reflections", playlist.get(0).getSlug());
+        assertEquals("receipt-in-the-slot", playlist.get(3).getSlug());
+        assertTrue(playlist.stream().allMatch(track -> "FreeVibeVault".equals(track.getArtist())));
+        assertTrue(playlist.stream().allMatch(track -> "CC BY 4.0".equals(track.getLicenseCode())));
+        assertTrue(playlist.stream().allMatch(track -> track.getAttribution().contains("creativecommons.org/licenses/by/4.0")));
+        assertTrue(playlist.stream().allMatch(track -> track.getDurationSeconds() > 100));
+        assertEquals("2:57", playlist.get(0).getDurationText());
     }
 }

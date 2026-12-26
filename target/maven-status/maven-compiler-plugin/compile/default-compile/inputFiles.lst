@@ -1,6 +1,7 @@
 D:\Arihogg\java_web\demo\src\main\java\com\example\demo\config\WebConfig.java
 D:\Arihogg\java_web\demo\src\main\java\com\example\demo\controller\ApiExceptionHandler.java
 D:\Arihogg\java_web\demo\src\main\java\com\example\demo\controller\GameApiController.java
+D:\Arihogg\java_web\demo\src\main\java\com\example\demo\controller\MusicApiController.java
 D:\Arihogg\java_web\demo\src\main\java\com\example\demo\controller\PageController.java
 D:\Arihogg\java_web\demo\src\main\java\com\example\demo\controller\PageExceptionHandler.java
 D:\Arihogg\java_web\demo\src\main\java\com\example\demo\dto\ActiveFilterView.java
@@ -19,6 +20,7 @@ D:\Arihogg\java_web\demo\src\main\java\com\example\demo\exception\GameNotFoundEx
 D:\Arihogg\java_web\demo\src\main\java\com\example\demo\FrameApplication.java
 D:\Arihogg\java_web\demo\src\main\java\com\example\demo\mapper\CatalogMapper.java
 D:\Arihogg\java_web\demo\src\main\java\com\example\demo\mapper\GameMapper.java
+D:\Arihogg\java_web\demo\src\main\java\com\example\demo\mapper\MusicMapper.java
 D:\Arihogg\java_web\demo\src\main\java\com\example\demo\model\CollectionGameLink.java
 D:\Arihogg\java_web\demo\src\main\java\com\example\demo\model\CompanyRef.java
 D:\Arihogg\java_web\demo\src\main\java\com\example\demo\model\CreatorRef.java
@@ -26,8 +28,10 @@ D:\Arihogg\java_web\demo\src\main\java\com\example\demo\model\EditorialCollectio
 D:\Arihogg\java_web\demo\src\main\java\com\example\demo\model\Game.java
 D:\Arihogg\java_web\demo\src\main\java\com\example\demo\model\GameFilter.java
 D:\Arihogg\java_web\demo\src\main\java\com\example\demo\model\Genre.java
+D:\Arihogg\java_web\demo\src\main\java\com\example\demo\model\MusicTrack.java
 D:\Arihogg\java_web\demo\src\main\java\com\example\demo\model\PlatformRef.java
 D:\Arihogg\java_web\demo\src\main\java\com\example\demo\model\Score.java
 D:\Arihogg\java_web\demo\src\main\java\com\example\demo\model\TagRef.java
 D:\Arihogg\java_web\demo\src\main\java\com\example\demo\service\CatalogService.java
 D:\Arihogg\java_web\demo\src\main\java\com\example\demo\service\GameService.java
+D:\Arihogg\java_web\demo\src\main\java\com\example\demo\service\MusicService.java

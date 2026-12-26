@@ -678,7 +678,22 @@ INSERT INTO collection_game (collection_id, game_id, display_order, note) VALUES
 INSERT INTO collection_game (collection_id, game_id, display_order, note) VALUES (3, 24, 3, '别相信这张牌桌。');
 INSERT INTO collection_game (collection_id, game_id, display_order, note) VALUES (3, 8, 4, '下一把，打得更快一点。');
 
+-- 6. FRAME RADIO · CC BY 4.0 氛围音乐 --------------------------------------
+-- 来源：FreeVibeVault（https://freevibevault.com）。全部曲目以 CC BY 4.0 发布；
+-- 站内保存未改动的 MP3 与封面，完整署名保存在 attribution 中，供播放器与版权面板展示。
+INSERT INTO music_track (id, slug, title, artist, vibe, description, instruments, audio_url, cover_url, duration_seconds, bpm, musical_key, license_code, license_url, source_url, attribution, released_at, display_order, active) VALUES
+(1, 'quiet-reflections', 'Quiet Reflections from a Taxi Window', 'FreeVibeVault', '雨夜出租车 · 钢琴与大提琴', '刷鼓、钢琴与大提琴把雨夜的车窗拉成慢镜头。适合在读一段长简介的时候，让思绪往窗外飘一会儿。', '爵士钢琴 / 大提琴 / 颤音琴 / 刷鼓', '/audio/quiet-reflections.mp3', '/images/music/quiet-reflections.jpg', 177, 67, 'D Major', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', 'https://freevibevault.com/track/o3dlwvg0dx3rvigd5daupnnm', '"Quiet Reflections from a Taxi Window" by FreeVibeVault via FreeVibeVault (https://freevibevault.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).', '2026-05-12', 1, 1),
+(2, 'tokyo-rooftop', 'Underneath the Stars on a Tokyo Rooftop', 'FreeVibeVault', '东京屋顶 · 星空与钢琴', '钢琴与大提琴没有催促什么，只是让城市在远处轻声嗡鸣。适合翻到一篇长文的末尾，再发一会儿呆。', '爵士钢琴 / 大提琴 / 刷鼓', '/audio/tokyo-rooftop.mp3', '/images/music/tokyo-rooftop.jpg', 224, 67, 'D Major', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', 'https://freevibevault.com/track/o3s0kkkaw7v9kj3s49a3rguz', '"Underneath the Stars on a Tokyo Rooftop" by FreeVibeVault via FreeVibeVault (https://freevibevault.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).', '2026-05-12', 2, 1),
+(3, 'taxi-drifts', 'Taxi Drifts', 'FreeVibeVault', '天亮前的出租车 · 长笛与尼龙弦', '爵士钢琴、长笛与尼龙弦吉他挤在一辆清晨的出租车里，节奏慢慢向前，像城市还没完全醒来。', '爵士钢琴 / 长笛 / 尼龙弦吉他 / 低音提琴 / 刷鼓', '/audio/taxi-drifts.mp3', '/images/music/taxi-drifts.jpg', 168, 71, 'D# Minor', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', 'https://freevibevault.com/track/ybryq5xd7umnwp7w41ov71t4', '"Taxi Drifts" by FreeVibeVault via FreeVibeVault (https://freevibevault.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).', '2026-05-16', 3, 1),
+(4, 'receipt-in-the-slot', 'Receipt in the Slot', 'FreeVibeVault', '深夜街角 · 口琴与钢片琴', '钢琴、刷鼓与低音轻轻托着口琴和钢片琴。像在自动贩卖机旁画到一半的稿子，留白比线条更让人安心。', '爵士钢琴 / 口琴 / 钢片琴 / 低音提琴 / 刷鼓', '/audio/receipt-in-the-slot.mp3', '/images/music/receipt-in-the-slot.jpg', 207, 70, 'C Major', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', 'https://freevibevault.com/track/p345hryxj8fttzr74a3yja7c', '"Receipt in the Slot" by FreeVibeVault via FreeVibeVault (https://freevibevault.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).', '2026-06-24', 4, 1)
+ON DUPLICATE KEY UPDATE
+title = VALUES(title), artist = VALUES(artist), vibe = VALUES(vibe), description = VALUES(description),
+instruments = VALUES(instruments), audio_url = VALUES(audio_url), cover_url = VALUES(cover_url),
+duration_seconds = VALUES(duration_seconds), bpm = VALUES(bpm), musical_key = VALUES(musical_key),
+license_code = VALUES(license_code), license_url = VALUES(license_url), source_url = VALUES(source_url),
+attribution = VALUES(attribution), released_at = VALUES(released_at), display_order = VALUES(display_order), active = VALUES(active);
+
 COMMIT;
 
--- 校验：应为 24 部作品、48 行评分、48 行公司关系、24 行主创关系。
-SELECT (SELECT COUNT(*) FROM game) AS games, (SELECT COUNT(*) FROM game_score) AS scores, (SELECT COUNT(*) FROM game_company) AS company_links, (SELECT COUNT(*) FROM game_creator) AS creator_links;
+-- 校验：应为 24 部作品、48 行评分、48 行公司关系、24 行主创关系、4 首电台曲目。
+SELECT (SELECT COUNT(*) FROM game) AS games, (SELECT COUNT(*) FROM game_score) AS scores, (SELECT COUNT(*) FROM game_company) AS company_links, (SELECT COUNT(*) FROM game_creator) AS creator_links, (SELECT COUNT(*) FROM music_track WHERE active = 1) AS music_tracks;
