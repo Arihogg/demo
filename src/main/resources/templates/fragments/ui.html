@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- 游戏卡片：游戏库、相似推荐共用。传入 GameView 和从 1 开始的显示序号。 -->
+<article th:fragment="gameCard(game, index)" class="game-card">
+    <a class="game-card-cover" th:href="@{/games/{slug}(slug=${game.game.slug})}"
+       th:aria-label="'查看 ' + ${game.game.titleZh} + ' 详情'">
+        <img th:src="@{${game.game.coverUrl}}" th:alt="${game.game.titleZh + ' 游戏封面'}"
+             width="600" height="900" loading="lazy" decoding="async">
+        <span class="game-card-index" th:text="${#numbers.formatInteger(index, 2)}">01</span>
+        <span class="game-card-arrow" aria-hidden="true">
+            <svg class="icon"><use th:href="@{/images/icons.svg#i-arrow-up-right}"></use></svg>
+        </span>
+    </a>
+    <div class="game-card-body">
+        <div class="game-card-kicker">
+            <span th:if="${game.primaryGenre != null}" th:text="${game.primaryGenre.name}">动作角色扮演</span>
+            <span class="micro-dot" aria-hidden="true"></span>
+            <span th:text="${game.game.releaseYear}">2022</span>
+        </div>
+        <h3 class="game-card-title">
+            <a th:href="@{/games/{slug}(slug=${game.game.slug})}" th:text="${game.game.titleZh}">艾尔登法环</a>
+        </h3>
+        <p class="game-card-tagline" th:text="${game.game.tagline}">在交界地，每一次倒下都是新的起点。</p>
+        <div class="game-card-footer">
+            <div class="score-pair" aria-label="媒体评分">
+                <span class="score-pill is-mc" th:if="${game.mc != null}"><i>MC</i><b th:text="${game.mc.compactText}">94</b></span>
+                <span class="score-pill is-ign" th:if="${game.ign != null}"><i>IGN</i><b th:text="${game.ign.scoreText}">9.4</b></span>
+            </div>
+            <span class="game-card-dev" th:if="${!game.developers.isEmpty()}" th:text="${game.developers[0].name}">FromSoftware</span>
+        </div>
+    </div>
+</article>
+
+</body>
+</html>

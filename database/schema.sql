@@ -1,0 +1,179 @@
+-- ============================================================
+-- FRAME 游戏资料库 · 表结构
+-- 数据库：gameatlas / MySQL 8.0+ / InnoDB / utf8mb4
+-- 说明：
+--   1. 游戏与类型、平台、标签、公司、主创全部采用「多对多」关系，
+--      所以一部游戏可以有多个开发商、发行商、主创与分类，后续加字段不会破坏现有查询。
+--   2. 评分单独放在 game_score，每一种评分来源是一行数据；
+--      以后接入 Steam 好评率、OpenCritic 或玩家评分时，不需要改 game 主表。
+--   3. 所有筛选与排序字段均有索引；列表查询使用分页，避免一次加载全表。
+-- ============================================================
+
+CREATE DATABASE IF NOT EXISTS gameatlas
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE gameatlas;
+
+CREATE TABLE IF NOT EXISTS game (
+  id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '游戏主键',
+  slug            VARCHAR(100)    NOT NULL COMMENT 'URL 友好的唯一标识，如 elden-ring',
+  title           VARCHAR(160)    NOT NULL COMMENT '原始标题',
+  title_zh        VARCHAR(160)    NOT NULL COMMENT '中文标题',
+  tagline         VARCHAR(240)    NOT NULL COMMENT '一句话钩子',
+  summary         VARCHAR(600)    NOT NULL COMMENT '列表与分享卡片使用的短简介',
+  description     TEXT            NOT NULL COMMENT '详情页正文，段落之间用空行分隔',
+  release_date    DATE            NOT NULL COMMENT 'PC 版发售日期',
+  release_year    SMALLINT UNSIGNED NOT NULL COMMENT '发售年份（冗余字段，便于分组和索引）',
+  cover_url       VARCHAR(255)    NOT NULL COMMENT '本地封面路径',
+  hero_url        VARCHAR(255)    DEFAULT NULL COMMENT '本地横版头图路径',
+  accent_color    CHAR(7)         NOT NULL DEFAULT '#D8FF3E' COMMENT '详情页主题强调色',
+  average_hours   SMALLINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '主线平均时长，单位：小时',
+  popularity      TINYINT UNSIGNED NOT NULL DEFAULT 50 COMMENT '编辑热度 0-100，用于“综合推荐”排序',
+  featured        TINYINT(1)      NOT NULL DEFAULT 0 COMMENT '是否进入首页本周焦点',
+  featured_rank   TINYINT UNSIGNED DEFAULT NULL COMMENT '焦点顺序，数字越小越靠前',
+  created_at      TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at      TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_game_slug (slug),
+  KEY idx_game_release_date (release_date),
+  KEY idx_game_release_year (release_year),
+  KEY idx_game_popularity (popularity, release_date),
+  KEY idx_game_featured (featured, featured_rank)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='游戏主表';
+
+CREATE TABLE IF NOT EXISTS genre (
+  id              INT UNSIGNED    NOT NULL AUTO_INCREMENT,
+  slug            VARCHAR(60)     NOT NULL,
+  name            VARCHAR(60)     NOT NULL COMMENT '中文分类名',
+  name_en         VARCHAR(80)     NOT NULL COMMENT '英文分类名',
+  description     VARCHAR(255)    NOT NULL,
+  accent_color    CHAR(7)         NOT NULL DEFAULT '#D8FF3E',
+  display_order   TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_genre_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='游戏类型字典';
+
+CREATE TABLE IF NOT EXISTS platform (
+  id              INT UNSIGNED    NOT NULL AUTO_INCREMENT,
+  slug            VARCHAR(60)     NOT NULL,
+  name            VARCHAR(80)     NOT NULL,
+  short_name      VARCHAR(30)     NOT NULL,
+  display_order   TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_platform_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='平台字典';
+
+CREATE TABLE IF NOT EXISTS tag (
+  id              INT UNSIGNED    NOT NULL AUTO_INCREMENT,
+  slug            VARCHAR(60)     NOT NULL,
+  name            VARCHAR(60)     NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_tag_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='内容标签字典';
+
+CREATE TABLE IF NOT EXISTS company (
+  id              INT UNSIGNED    NOT NULL AUTO_INCREMENT,
+  slug            VARCHAR(100)    NOT NULL,
+  name            VARCHAR(160)    NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_company_slug (slug),
+  KEY idx_company_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='开发商与发行商共用实体表';
+
+CREATE TABLE IF NOT EXISTS creator (
+  id              INT UNSIGNED    NOT NULL AUTO_INCREMENT,
+  slug            VARCHAR(100)    NOT NULL,
+  name            VARCHAR(160)    NOT NULL COMMENT '制作人 / 总监 / 主创姓名',
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_creator_slug (slug),
+  KEY idx_creator_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='制作人、总监和核心创作者';
+
+CREATE TABLE IF NOT EXISTS game_score (
+  id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  game_id         BIGINT UNSIGNED NOT NULL,
+  source_code     VARCHAR(32)     NOT NULL COMMENT '评分来源，如 METACRITIC / IGN',
+  score           DECIMAL(5,1)    NOT NULL COMMENT '原始分值',
+  scale           SMALLINT UNSIGNED NOT NULL DEFAULT 100 COMMENT '满分，如 100 或 10',
+  review_count    INT UNSIGNED    NOT NULL DEFAULT 1 COMMENT '纳入的评测数量',
+  platform_label  VARCHAR(40)     NOT NULL DEFAULT 'PC' COMMENT '分数对应的评测平台 / 版本',
+  source_url      VARCHAR(500)    NOT NULL COMMENT '评分来源页面',
+  score_date      DATE            NOT NULL COMMENT '数据整理日期',
+  created_at      TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_game_score_source (game_id, source_code),
+  KEY idx_game_score_lookup (source_code, score),
+  CONSTRAINT fk_game_score_game FOREIGN KEY (game_id) REFERENCES game (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='多来源评分（每来源一行）';
+
+CREATE TABLE IF NOT EXISTS game_genre (
+  game_id         BIGINT UNSIGNED NOT NULL,
+  genre_id        INT UNSIGNED    NOT NULL,
+  PRIMARY KEY (game_id, genre_id),
+  KEY idx_game_genre_genre (genre_id, game_id),
+  CONSTRAINT fk_game_genre_game FOREIGN KEY (game_id) REFERENCES game (id) ON DELETE CASCADE,
+  CONSTRAINT fk_game_genre_genre FOREIGN KEY (genre_id) REFERENCES genre (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='游戏—类型';
+
+CREATE TABLE IF NOT EXISTS game_platform (
+  game_id         BIGINT UNSIGNED NOT NULL,
+  platform_id     INT UNSIGNED    NOT NULL,
+  PRIMARY KEY (game_id, platform_id),
+  KEY idx_game_platform_platform (platform_id, game_id),
+  CONSTRAINT fk_game_platform_game FOREIGN KEY (game_id) REFERENCES game (id) ON DELETE CASCADE,
+  CONSTRAINT fk_game_platform_platform FOREIGN KEY (platform_id) REFERENCES platform (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='游戏—平台';
+
+CREATE TABLE IF NOT EXISTS game_tag (
+  game_id         BIGINT UNSIGNED NOT NULL,
+  tag_id          INT UNSIGNED    NOT NULL,
+  PRIMARY KEY (game_id, tag_id),
+  KEY idx_game_tag_tag (tag_id, game_id),
+  CONSTRAINT fk_game_tag_game FOREIGN KEY (game_id) REFERENCES game (id) ON DELETE CASCADE,
+  CONSTRAINT fk_game_tag_tag FOREIGN KEY (tag_id) REFERENCES tag (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='游戏—标签';
+
+CREATE TABLE IF NOT EXISTS game_company (
+  game_id         BIGINT UNSIGNED NOT NULL,
+  company_id      INT UNSIGNED    NOT NULL,
+  role            ENUM('DEVELOPER', 'PUBLISHER') NOT NULL COMMENT 'DEVELOPER=开发商，PUBLISHER=发行商',
+  PRIMARY KEY (game_id, company_id, role),
+  KEY idx_game_company_lookup (company_id, role, game_id),
+  CONSTRAINT fk_game_company_game FOREIGN KEY (game_id) REFERENCES game (id) ON DELETE CASCADE,
+  CONSTRAINT fk_game_company_company FOREIGN KEY (company_id) REFERENCES company (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='游戏—公司（区分开发商 / 发行商）';
+
+CREATE TABLE IF NOT EXISTS game_creator (
+  game_id         BIGINT UNSIGNED NOT NULL,
+  creator_id      INT UNSIGNED    NOT NULL,
+  role_label      VARCHAR(80)     NOT NULL DEFAULT '主创' COMMENT '在本作中的具体身份，如 游戏总监',
+  display_order   TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (game_id, creator_id),
+  KEY idx_game_creator_lookup (creator_id, game_id),
+  CONSTRAINT fk_game_creator_game FOREIGN KEY (game_id) REFERENCES game (id) ON DELETE CASCADE,
+  CONSTRAINT fk_game_creator_creator FOREIGN KEY (creator_id) REFERENCES creator (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='游戏—主创，并记录其在本作中的角色';
+
+CREATE TABLE IF NOT EXISTS editorial_collection (
+  id              INT UNSIGNED    NOT NULL AUTO_INCREMENT,
+  slug            VARCHAR(100)    NOT NULL,
+  title           VARCHAR(120)    NOT NULL,
+  subtitle        VARCHAR(200)    NOT NULL,
+  description     VARCHAR(500)    NOT NULL,
+  accent_color    CHAR(7)         NOT NULL DEFAULT '#2C45FF',
+  display_order   TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_collection_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='编辑主题片单';
+
+CREATE TABLE IF NOT EXISTS collection_game (
+  collection_id   INT UNSIGNED    NOT NULL,
+  game_id         BIGINT UNSIGNED NOT NULL,
+  display_order   TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  note            VARCHAR(200)    NOT NULL COMMENT '编辑给这部作品的短推荐语',
+  PRIMARY KEY (collection_id, game_id),
+  KEY idx_collection_game_game (game_id),
+  CONSTRAINT fk_collection_game_collection FOREIGN KEY (collection_id) REFERENCES editorial_collection (id) ON DELETE CASCADE,
+  CONSTRAINT fk_collection_game_game FOREIGN KEY (game_id) REFERENCES game (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='片单收录的游戏';

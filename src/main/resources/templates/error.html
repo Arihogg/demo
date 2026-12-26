@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('页面暂时无法显示｜FRAME 帧评', 'FRAME 游戏资料库的页面暂时无法显示。')}">
+    <title>页面暂时无法显示｜FRAME 帧评</title>
+</head>
+<body class="page-error">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header th:replace="~{fragments/layout :: header('error')}"></header>
+
+<main id="main" class="error-main">
+    <div class="container error-grid">
+        <div class="error-art" aria-hidden="true">
+            <span class="error-shape error-shape--square"></span>
+            <span class="error-shape"></span>
+            <span class="error-code"><span>?</span></span>
+        </div>
+        <div class="error-copy">
+            <p class="kicker"><span>HOLD ON</span> SOMETHING WENT OFF-SCRIPT</p>
+            <h1>页面暂时<br>无法显示。</h1>
+            <p>可能是地址有所变动，或者服务短暂打了个盹。回到首页重新出发，通常就能找到你想看的东西。</p>
+            <div class="error-actions">
+                <a class="btn btn--primary" th:href="@{/}">回到首页</a>
+                <a class="btn btn--outline" th:href="@{/games}">去游戏库看看</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

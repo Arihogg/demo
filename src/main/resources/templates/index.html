@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${pageDescription})}">
+    <title>FRAME 帧评</title>
+</head>
+<body class="page-home">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header th:replace="~{fragments/layout :: header(${activeNav})}"></header>
+
+<main id="main">
+    <!-- ================= HERO ================= -->
+    <section class="hero hero--home" th:with="hero=${home.hero}">
+        <div class="container hero-grid">
+            <div class="hero-copy">
+                <p class="eyebrow"><span class="eyebrow-index">VOL. 01</span><span class="eyebrow-rule"></span>EDITOR'S CUT · 本周封面</p>
+                <h1 class="hero-title">
+                    好游戏，<br>
+                    <span class="hero-title-stroke">不止一个</span><br>
+                    分数<span class="hero-period">。</span>
+                </h1>
+                <p class="hero-lede">
+                    从 Metacritic 与 IGN 的评分出发，去看玩法、作者和那些让人念念不忘的瞬间。
+                    我们把资料摊开，把选择交还给你。 <em>Good games, beyond the score.</em>
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn--primary" th:href="@{/games}">
+                        浏览全部游戏
+                        <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-right}"></use></svg>
+                    </a>
+                    <a class="btn btn--text" href="#shortlist">
+                        看看本周精选
+                        <svg class="icon icon--down" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-right}"></use></svg>
+                    </a>
+                </div>
+                <dl class="hero-stats">
+                    <div>
+                        <dt>收录作品</dt>
+                        <dd th:text="${home.stats.gameCount}">24</dd>
+                    </div>
+                    <div>
+                        <dt>MC 媒体评测</dt>
+                        <dd th:text="${home.stats.criticReviewCount}">1421</dd>
+                    </div>
+                    <div>
+                        <dt>游戏类型</dt>
+                        <dd th:text="${home.stats.genreCount}">8</dd>
+                    </div>
+                    <div>
+                        <dt>主创档案</dt>
+                        <dd th:text="${home.stats.creatorCount}">23</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="hero-art" th:if="${hero != null}" th:style="'--accent:' + ${hero.game.accentColor}">
+                <div class="hero-acid-shape" aria-hidden="true"></div>
+                <div class="hero-orbit hero-orbit--one" aria-hidden="true"></div>
+                <div class="hero-orbit hero-orbit--two" aria-hidden="true"></div>
+                <div class="hero-edition" aria-hidden="true">FRAME / ISSUE 01 / 2026</div>
+
+                <figure class="hero-poster">
+                    <a th:href="@{/games/{slug}(slug=${hero.game.slug})}"
+                       th:aria-label="'查看本周封面：' + ${hero.game.titleZh}">
+                        <img th:src="@{${hero.game.coverUrl}}" th:alt="${hero.game.titleZh + ' 游戏封面'}"
+                             width="600" height="900" fetchpriority="high">
+                    </a>
+                    <span class="hero-poster-tab">NO. 01</span>
+                    <figcaption>THIS WEEK'S COVER</figcaption>
+                </figure>
+
+                <div class="hero-ticket">
+                    <div class="hero-ticket-top">
+                        <span>FRAME PICK / 本周焦点</span>
+                        <span th:text="${hero.game.releaseYear}">2025</span>
+                    </div>
+                    <div class="hero-ticket-scores">
+                        <div class="hero-ticket-score is-mc">
+                            <span>Metacritic</span>
+                            <strong th:text="${hero.mc.compactText}">91</strong>
+                            <small th:text="'/ 100 · ' + ${hero.mc.platformLabel}">/ 100 · PC</small>
+                        </div>
+                        <div class="hero-ticket-score is-ign">
+                            <span>IGN</span>
+                            <strong th:text="${hero.ign.scoreText}">9.0</strong>
+                            <small th:text="'/ 10 · ' + ${hero.ign.platformLabel}">/ 10 · PS5</small>
+                        </div>
+                    </div>
+                    <a class="hero-ticket-title" th:href="@{/games/{slug}(slug=${hero.game.slug})}">
+                        <span th:text="${hero.primaryGenre.name}">角色扮演</span>
+                        <b th:text="${hero.game.titleZh}">光与影：33号远征队</b>
+                        <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-up-right}"></use></svg>
+                    </a>
+                </div>
+
+                <div class="hero-stamp" aria-hidden="true">
+                    <span>EDITOR'S</span>
+                    <strong>PICK</strong>
+                    <span>VOL. 01</span>
+                </div>
+                <span class="hero-spark" aria-hidden="true">
+                    <svg class="icon"><use th:href="@{/images/icons.svg#i-spark}"></use></svg>
+                </span>
+            </div>
+        </div>
+        <a class="hero-scroll" href="#shortlist" aria-label="向下浏览本周精选">
+            <span>SCROLL TO DISCOVER</span><i></i>
+        </a>
+    </section>
+
+    <!-- 超长标题跑马灯：平面、直接、带一点杂志刊头的节奏 -->
+    <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+            <th:block th:each="i : ${#numbers.sequence(1, 2)}">
+                <span>ELDEN RING</span><i>✦</i>
+                <span>HOLLOW KNIGHT</span><i>✦</i>
+                <span>DISCO ELYSIUM</span><i>✦</i>
+                <span>BALDUR'S GATE 3</span><i>✦</i>
+                <span>HADES</span><i>✦</i>
+                <span>ANIMAL WELL</span><i>✦</i>
+                <span>CLAIR OBSCUR</span><i>✦</i>
+                <span>RED DEAD REDEMPTION 2</span><i>✦</i>
+            </th:block>
+        </div>
+    </div>
+
+    <!-- ================= EDITOR'S SHORTLIST ================= -->
+    <section class="section shortlist" id="shortlist">
+        <div class="container">
+            <header class="section-head">
+                <div>
+                    <p class="kicker"><span>01</span> EDITOR'S SHORTLIST</p>
+                    <h2>不只是高分，<br>是现在就该玩的。</h2>
+                </div>
+                <p class="section-side-text">从本周焦点里挑出三部。<br>每一部，都代表一种不同的“好玩”。</p>
+            </header>
+
+            <div class="spotlight-grid">
+                <article class="spotlight-card" th:each="game, iter : ${home.spotlight}"
+                         th:style="'--accent:' + ${game.game.accentColor}">
+                    <a class="spotlight-cover" th:href="@{/games/{slug}(slug=${game.game.slug})}"
+                       th:aria-label="'查看 ' + ${game.game.titleZh}">
+                        <img th:src="@{${game.game.coverUrl}}" th:alt="${game.game.titleZh + ' 游戏封面'}"
+                             width="600" height="900" loading="lazy" decoding="async">
+                        <div class="spotlight-badges">
+                            <span class="spotlight-no" th:text="${#numbers.formatInteger(iter.count + 1, 2)}">02</span>
+                            <span class="spotlight-label">FRAME PICK</span>
+                        </div>
+                        <span class="spotlight-view">查看档案
+                            <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-up-right}"></use></svg>
+                        </span>
+                    </a>
+                    <div class="spotlight-body">
+                        <div class="spotlight-meta">
+                            <span th:text="${game.primaryGenre.name}">动作角色扮演</span>
+                            <span th:text="${game.game.releaseYear}">2022</span>
+                        </div>
+                        <h3><a th:href="@{/games/{slug}(slug=${game.game.slug})}" th:text="${game.game.titleZh}">艾尔登法环</a></h3>
+                        <p th:text="${game.game.tagline}">在交界地，每一次倒下都是新的起点。</p>
+                        <div class="spotlight-bottom">
+                            <div class="score-pair">
+                                <span class="score-pill is-mc"><i>MC</i><b th:text="${game.mc.compactText}">94</b></span>
+                                <span class="score-pill is-ign"><i>IGN</i><b th:text="${game.ign.scoreText}">10.0</b></span>
+                            </div>
+                            <span class="spotlight-hours" th:text="|主线约 ${game.game.averageHours} 小时|">主线约 58 小时</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= HIGH SCORE RANKING ================= -->
+    <section class="section ranking-section" id="ranking">
+        <div class="container ranking-grid">
+            <div class="ranking-intro">
+                <p class="kicker kicker--light"><span>02</span> THE HIGH SCORE</p>
+                <h2>高分榜。<br><em>认真排的。</em></h2>
+                <p class="ranking-desc">
+                    把 Metacritic 的媒体均分放在一起看，IGN 的分数单独列在右边。
+                    我们只按 Metacritic 从高到低排，不用一个来历不明的“综合分”替你决定。
+                </p>
+                <a class="text-link text-link--acid" th:href="@{/games(sort='mc_desc')}">
+                    在游戏库按 MC 评分排序
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-right}"></use></svg>
+                </a>
+                <div class="ranking-big-number" aria-hidden="true">TOP<br><span>08</span></div>
+            </div>
+
+            <ol class="ranking-list">
+                <li class="rank-row" th:each="game, iter : ${home.topRated}">
+                    <span class="rank-no" th:text="${#numbers.formatInteger(iter.count, 2)}">01</span>
+                    <a class="rank-cover" th:href="@{/games/{slug}(slug=${game.game.slug})}" tabindex="-1" aria-hidden="true">
+                        <img th:src="@{${game.game.coverUrl}}" alt="" width="600" height="900" loading="lazy">
+                    </a>
+                    <div class="rank-info">
+                        <span class="rank-kicker">
+                            <span th:text="${game.primaryGenre.name}">角色扮演</span>
+                            <span class="micro-dot"></span>
+                            <span th:text="${game.game.releaseYear}">2021</span>
+                        </span>
+                        <h3><a th:href="@{/games/{slug}(slug=${game.game.slug})}" th:text="${game.game.titleZh}">极乐迪斯科：最终剪辑版</a></h3>
+                        <p th:text="${game.game.title}">Disco Elysium: The Final Cut</p>
+                    </div>
+                    <div class="rank-scores">
+                        <div class="rank-score is-mc">
+                            <span>Metacritic</span>
+                            <strong th:text="${game.mc.compactText}">97</strong>
+                        </div>
+                        <div class="rank-score is-ign">
+                            <span>IGN</span>
+                            <strong th:text="${game.ign.scoreText}">10.0</strong>
+                        </div>
+                    </div>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- ================= BROWSE BY GENRE ================= -->
+    <section class="section explore-section" id="genres">
+        <div class="container">
+            <header class="section-head">
+                <div>
+                    <p class="kicker"><span>03</span> BROWSE BY GENRE</p>
+                    <h2>今天，<br>想玩点什么？</h2>
+                </div>
+                <p class="section-side-text">不想看排行榜？<br>那就从此刻的心情出发。</p>
+            </header>
+
+            <div class="genre-grid">
+                <a class="genre-tile" th:each="genre, iter : ${home.genres}"
+                   th:href="@{/games(genre=${genre.slug})}"
+                   th:style="'--tile:' + ${genre.accentColor}">
+                    <span class="genre-index" th:text="${#numbers.formatInteger(iter.count, 2)}">01</span>
+                    <span class="genre-en" th:text="${genre.nameEn}">Action RPG</span>
+                    <div class="genre-copy">
+                        <h3 th:text="${genre.name}">动作角色扮演</h3>
+                        <p th:text="${genre.description}">高强度战斗与角色成长并重，用一套流派走完整个世界。</p>
+                        <span class="genre-count" th:text="|${genre.gameCount} 部作品|">5 部作品</span>
+                    </div>
+                    <span class="genre-arrow" aria-hidden="true">
+                        <svg class="icon"><use th:href="@{/images/icons.svg#i-arrow-up-right}"></use></svg>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= NEW IN THE LIBRARY ================= -->
+    <section class="section latest-section" id="latest">
+        <div class="container">
+            <header class="section-head section-head--compact">
+                <div>
+                    <p class="kicker"><span>04</span> NEW IN THE LIBRARY</p>
+                    <h2>最近收录。</h2>
+                </div>
+                <a class="text-link" th:href="@{/games(sort='release_desc')}">
+                    按发售时间浏览全部
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-right}"></use></svg>
+                </a>
+            </header>
+
+            <div class="latest-grid">
+                <a class="latest-card" th:each="game : ${home.latest}" th:href="@{/games/{slug}(slug=${game.game.slug})}">
+                    <span class="latest-cover">
+                        <img th:src="@{${game.game.coverUrl}}" th:alt="${game.game.titleZh + ' 游戏封面'}"
+                             width="600" height="900" loading="lazy" decoding="async">
+                    </span>
+                    <span class="latest-body">
+                        <span class="latest-kicker">
+                            <span th:text="${game.game.releaseYear}">2025</span>
+                            <span class="micro-dot"></span>
+                            <span th:text="${game.primaryGenre.name}">角色扮演</span>
+                        </span>
+                        <strong class="latest-title" th:text="${game.game.titleZh}">光与影：33号远征队</strong>
+                        <span class="latest-summary" th:text="${game.game.tagline}">每一年，数字又少了一个。</span>
+                        <span class="latest-score">
+                            <span>MC <b th:text="${game.mc.compactText}">91</b></span>
+                            <span>IGN <b th:text="${game.ign.scoreText}">9.0</b></span>
+                        </span>
+                    </span>
+                    <svg class="icon latest-arrow" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-up-right}"></use></svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= CURATED COLLECTIONS ================= -->
+    <section class="section collections-section" id="collections">
+        <div class="container">
+            <header class="section-head section-head--on-color">
+                <div>
+                    <p class="kicker kicker--light"><span>05</span> CURATED LISTS</p>
+                    <h2>编辑片单。<br><em>不是榜，是私心。</em></h2>
+                </div>
+                <p class="section-side-text">三个主题，三种打开游戏的方式。<br>每一张片单都由编辑手写推荐语。</p>
+            </header>
+
+            <div class="collection-grid">
+                <article class="collection-card" th:each="item, iter : ${home.collections}"
+                         th:style="'--card-accent:' + ${item.collection.accentColor}">
+                    <div class="collection-card-top">
+                        <span class="collection-no" th:text="${#numbers.formatInteger(iter.count, 2)}">01</span>
+                        <span class="collection-kicker">FRAME LIST / 主题片单</span>
+                    </div>
+                    <div class="collection-stack" aria-hidden="true">
+                        <a th:each="entry, entryIter : ${item.entries}"
+                           th:href="@{/games/{slug}(slug=${entry.game.game.slug})}"
+                           th:class="'stack-cover stack-pos-' + ${entryIter.count}"
+                           th:tabindex="-1">
+                            <img th:src="@{${entry.game.game.coverUrl}}" alt="" width="600" height="900" loading="lazy">
+                        </a>
+                    </div>
+                    <h3 th:text="${item.collection.title}">去没人去过的地方</h3>
+                    <p class="collection-subtitle" th:text="${item.collection.subtitle}">四段值得迷路的远方</p>
+                    <p class="collection-desc" th:text="${item.collection.description}">从交界地的黄金树到一口深不见底的井，把周末交给一张没有任务标记的地图。</p>
+                    <ul class="collection-list">
+                        <li th:each="entry : ${item.entries}">
+                            <a th:href="@{/games/{slug}(slug=${entry.game.game.slug})}">
+                                <span th:text="${entry.game.game.titleZh}">艾尔登法环</span>
+                                <small th:text="${entry.note}">先别管主线，朝着那棵树走。</small>
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="collection-footer">
+                        <span th:text="|${item.entries.size()} 部作品|">4 部作品</span>
+                        <span>点击封面或片名查看 <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-up-right}"></use></svg></span>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= MANIFESTO ================= -->
+    <section class="manifesto-section" id="manifesto">
+        <div class="container">
+            <div class="manifesto-head">
+                <div>
+                    <p class="kicker"><span>06</span> HOW WE SCORE</p>
+                    <h2>不制造一个<br>神秘的<span>满分</span>。</h2>
+                </div>
+                <p class="manifesto-lead">
+                    FRAME 想把评分从“谁比谁强”的数字游戏里拿出来，放回它该在的位置：
+                    一份参考，一种视角，而不是一锤定音。
+                </p>
+            </div>
+
+            <div class="manifesto-points">
+                <article>
+                    <span class="point-no">01</span>
+                    <h3>两种口碑，并排看</h3>
+                    <p>Metacritic 代表多家媒体的均分；IGN 是单一媒体的评测。我们分开写明平台与评测数量，不擅自合成“总分”。</p>
+                </article>
+                <article>
+                    <span class="point-no">02</span>
+                    <h3>每一条线索都能查</h3>
+                    <p>开发商、发行商、制作人 / 总监、类型、平台、年份与评分，都是数据库里的一等公民。按哪条线索找，都行。</p>
+                </article>
+                <article class="is-roadmap">
+                    <span class="point-no">03</span>
+                    <h3>下一步，把麦克风交给你</h3>
+                    <p>玩家评分、短评与长篇杂谈是 FRAME 的下一阶段。先打磨资料与检索；在真实功能上线前，我们不放假的评论数字。</p>
+                    <span class="roadmap-tag">NEXT / 社区功能规划中</span>
+                </article>
+            </div>
+
+            <div class="manifesto-foot">
+                <p>
+                    <strong>数据说明</strong>　当前评分为 2026-12-26 对公开页面的整理快照，并非实时接口。
+                    它们用于产品原型与学习展示；正式上线前应接入授权数据源。
+                </p>
+                <a class="btn btn--primary" th:href="@{/games}">
+                    开始探索游戏库
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-right}"></use></svg>
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${pageDescription})}">
+    <title>404 · 没有找到这部游戏｜FRAME 帧评</title>
+</head>
+<body class="page-error">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header th:replace="~{fragments/layout :: header(${activeNav})}"></header>
+
+<main id="main" class="error-main">
+    <div class="container error-grid">
+        <div class="error-art" aria-hidden="true">
+            <span class="error-shape error-shape--square"></span>
+            <span class="error-shape"></span>
+            <span class="error-code">4<span>0</span>4</span>
+        </div>
+        <div class="error-copy">
+            <p class="kicker"><span>ERROR 404</span> LOST IN THE ARCHIVE</p>
+            <h1>这部游戏，<br>不在我们的档案里。</h1>
+            <p>可能链接写错了，也可能这部作品还没有被收录。FRAME 目前的游戏库里都是经过编辑整理、带有真实评分来源的条目。</p>
+            <div class="error-actions">
+                <a class="btn btn--primary" th:href="@{/games}">
+                    回到游戏库
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-right}"></use></svg>
+                </a>
+                <a class="btn btn--outline" th:href="@{/}">回到首页</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

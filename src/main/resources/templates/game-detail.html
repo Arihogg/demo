@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${pageDescription})}">
+    <title>游戏详情｜FRAME 帧评</title>
+</head>
+<body class="page-detail">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header th:replace="~{fragments/layout :: header(${activeNav})}"></header>
+
+<main id="main" th:with="view=${detail.game}, game=${detail.game.game}" th:style="'--accent:' + ${game.accentColor}">
+    <!-- 沉浸式头图：左侧是标题与封面，右侧用横版游戏头图做压暗背景 -->
+    <section class="detail-hero">
+        <img class="detail-backdrop" th:if="${game.heroUrl != null}" th:src="@{${game.heroUrl}}" alt="" aria-hidden="true">
+        <div class="detail-hero-shade" aria-hidden="true"></div>
+        <div class="container detail-hero-inner">
+            <nav class="crumbs crumbs--light" aria-label="面包屑">
+                <a th:href="@{/}">首页</a>
+                <span>/</span>
+                <a th:href="@{/games}">游戏库</a>
+                <span>/</span>
+                <span aria-current="page" th:text="${game.titleZh}">艾尔登法环</span>
+            </nav>
+
+            <div class="detail-grid">
+                <div class="detail-heading">
+                    <p class="kicker kicker--light">
+                        <span>GAME FILE</span> FRAME ARCHIVE / 游戏档案
+                    </p>
+                    <h1 class="detail-title" th:text="${game.titleZh}">艾尔登法环</h1>
+                    <p class="detail-en-title" th:text="${game.title}">ELDEN RING</p>
+                    <p class="detail-tagline" th:text="${game.tagline}">在交界地，每一次倒下都是新的起点。</p>
+                    <div class="detail-chips">
+                        <span th:text="${game.releaseYear}">2022</span>
+                        <a th:each="genre : ${view.genres}" th:href="@{/games(genre=${genre.slug})}" th:text="${genre.name}">动作角色扮演</a>
+                        <span th:text="|主线约 ${game.averageHours} 小时|">主线约 58 小时</span>
+                    </div>
+                </div>
+
+                <figure class="detail-poster">
+                    <img th:src="@{${game.coverUrl}}" th:alt="${game.titleZh + ' 游戏封面'}" width="600" height="900">
+                    <figcaption>
+                        <span>FRAME ARCHIVE</span>
+                        <span>COVER / 600 × 900</span>
+                    </figcaption>
+                </figure>
+            </div>
+        </div>
+    </section>
+
+    <section class="detail-main">
+        <div class="container">
+            <div class="detail-layout">
+                <div class="detail-copy">
+                    <section class="detail-section">
+                        <div class="detail-section-head">
+                            <span class="detail-section-no">01</span>
+                            <h2>关于这部作品</h2>
+                            <small>ABOUT THE GAME</small>
+                        </div>
+                        <blockquote class="detail-pullquote" th:text="'“' + ${game.tagline} + '”'">“在交界地，每一次倒下都是新的起点。”</blockquote>
+                        <div class="prose">
+                            <p th:each="paragraph : ${detail.paragraphs}" th:text="${paragraph}">简介正文。</p>
+                        </div>
+                    </section>
+
+                    <section class="detail-section" th:if="${!view.tags.isEmpty()}">
+                        <div class="detail-section-head">
+                            <span class="detail-section-no">02</span>
+                            <h2>玩法与气质</h2>
+                            <small>TAGS &amp; THEMES</small>
+                        </div>
+                        <p class="detail-section-lede">点击任意标签，可以看看资料库中同样带着这种气质的作品。</p>
+                        <div class="tag-cloud">
+                            <a class="tag" th:each="tag : ${view.tags}" th:href="@{/games(keyword=${tag.name})}"
+                               th:text="${tag.name}">开放世界</a>
+                        </div>
+                    </section>
+
+                    <section class="detail-section">
+                        <div class="detail-section-head">
+                            <span class="detail-section-no">03</span>
+                            <h2>谁创造了它</h2>
+                            <small>CREDITS &amp; PLATFORMS</small>
+                        </div>
+                        <div class="credit-grid">
+                            <div class="credit-block">
+                                <span class="credit-label">开发商 <small>DEVELOPER</small></span>
+                                <div class="credit-links">
+                                    <a th:each="company : ${view.developers}"
+                                       th:href="@{/games(developer=${company.slug})}" th:text="${company.name}">FromSoftware</a>
+                                </div>
+                            </div>
+                            <div class="credit-block">
+                                <span class="credit-label">发行商 <small>PUBLISHER</small></span>
+                                <div class="credit-links">
+                                    <a th:each="company : ${view.publishers}"
+                                       th:href="@{/games(publisher=${company.slug})}" th:text="${company.name}">Bandai Namco Entertainment</a>
+                                </div>
+                            </div>
+                            <div class="credit-block">
+                                <span class="credit-label">制作人 / 主创 <small>CREATOR</small></span>
+                                <div class="creator-list">
+                                    <a class="creator-item" th:each="creator : ${view.creators}"
+                                       th:href="@{/games(creator=${creator.slug})}">
+                                        <strong th:text="${creator.name}">Hidetaka Miyazaki</strong>
+                                        <span th:text="${creator.roleLabel}">游戏总监 / 制作人</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="credit-block">
+                                <span class="credit-label">支持平台 <small>PLATFORMS</small></span>
+                                <div class="platform-list">
+                                    <a class="platform-pill" th:each="platform : ${view.platforms}"
+                                       th:href="@{/games(platform=${platform.slug})}" th:text="${platform.name}">PC</a>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <aside class="detail-aside" aria-label="评分与基本信息">
+                    <section class="score-panel">
+                        <div class="score-panel-head">
+                            <span>评分档案</span>
+                            <small>SCORE CARD</small>
+                        </div>
+
+                        <div class="score-row" th:if="${view.mc != null}" th:with="score=${view.mc}">
+                            <div class="score-badge is-mc">
+                                <span>Metacritic</span>
+                                <strong th:text="${score.compactText}">94</strong>
+                                <small>/ 100</small>
+                            </div>
+                            <div class="score-meta">
+                                <strong>媒体均分</strong>
+                                <span th:text="|基于 ${score.reviewCount} 家媒体评测|">基于 63 家媒体评测</span>
+                                <span th:text="|评测版本：${score.platformLabel}|">评测版本：PC</span>
+                                <a th:href="${score.sourceUrl}" target="_blank" rel="noopener noreferrer">
+                                    查看来源 <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-external}"></use></svg>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="score-row" th:if="${view.ign != null}" th:with="score=${view.ign}">
+                            <div class="score-badge is-ign">
+                                <span>IGN</span>
+                                <strong th:text="${score.scoreText}">10.0</strong>
+                                <small>/ 10</small>
+                            </div>
+                            <div class="score-meta">
+                                <strong>媒体评测</strong>
+                                <span>单一媒体评分</span>
+                                <span th:text="|评测平台：${score.platformLabel}|">评测平台：PC</span>
+                                <a th:href="${score.sourceUrl}" target="_blank" rel="noopener noreferrer">
+                                    查看来源 <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-external}"></use></svg>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="score-panel-foot">
+                            <span>两种来源，各自独立，不合成总分。</span>
+                            <span th:if="${view.mc != null}" th:text="|快照 ${view.mc.scoreDate}|">快照 2026-12-26</span>
+                        </div>
+                    </section>
+
+                    <p class="score-note">
+                        说明：本资料库的 Metacritic 分数统一取 PC 版媒体均分；IGN 分数按对应评测平台记录。
+                        同一部游戏的不同平台版本，媒体口碑可能有所差异。
+                    </p>
+
+                    <dl class="fact-list">
+                        <div>
+                            <dt>发售日期</dt>
+                            <dd th:text="${game.releaseDate}">2022-02-25</dd>
+                        </div>
+                        <div>
+                            <dt>主线时长</dt>
+                            <dd th:text="|约 ${game.averageHours} 小时|">约 58 小时</dd>
+                        </div>
+                        <div>
+                            <dt>游戏类型</dt>
+                            <dd>
+                                <a th:each="genre : ${view.genres}" th:href="@{/games(genre=${genre.slug})}"
+                                   th:text="${genre.name}">动作角色扮演</a>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>支持平台</dt>
+                            <dd>
+                                <span th:each="platform : ${view.platforms}" th:text="${platform.shortName}">PC</span>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>开发商</dt>
+                            <dd>
+                                <a th:each="company : ${view.developers}" th:href="@{/games(developer=${company.slug})}"
+                                   th:text="${company.name}">FromSoftware</a>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>发行商</dt>
+                            <dd>
+                                <a th:each="company : ${view.publishers}" th:href="@{/games(publisher=${company.slug})}"
+                                   th:text="${company.name}">Bandai Namco Entertainment</a>
+                            </dd>
+                        </div>
+                    </dl>
+
+                    <a class="btn btn--outline btn--block detail-back-btn" th:href="@{/games}">
+                        <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-left}"></use></svg>
+                        回到游戏库
+                    </a>
+                </aside>
+            </div>
+
+            <!-- 相似推荐：共享类型越多越靠前 -->
+            <section class="similar-section" th:if="${!detail.similar.isEmpty()}">
+                <header class="section-head section-head--compact">
+                    <div>
+                        <p class="kicker"><span>NEXT</span> YOU MAY ALSO LIKE</p>
+                        <h2>下一部，<br>也许就是它。</h2>
+                    </div>
+                    <a class="text-link" th:if="${view.primaryGenre != null}"
+                       th:href="@{/games(genre=${view.primaryGenre.slug})}">
+                        查看全部「<span th:text="${view.primaryGenre.name}">动作角色扮演</span>」
+                        <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-right}"></use></svg>
+                    </a>
+                </header>
+                <div class="game-grid game-grid--three">
+                    <th:block th:each="similarGame, iter : ${detail.similar}">
+                        <article th:replace="~{fragments/ui :: gameCard(${similarGame}, ${iter.count})}"></article>
+                    </th:block>
+                </div>
+            </section>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

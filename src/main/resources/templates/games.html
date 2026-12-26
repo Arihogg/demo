@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${pageDescription})}">
+    <title>游戏库｜FRAME 帧评</title>
+</head>
+<body class="page-games">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header th:replace="~{fragments/layout :: header(${activeNav})}"></header>
+
+<main id="main">
+    <!-- 游戏库刊头 -->
+    <section class="catalog-hero">
+        <div class="container">
+            <nav class="crumbs" aria-label="面包屑">
+                <a th:href="@{/}">首页</a>
+                <span>/</span>
+                <span aria-current="page">游戏库</span>
+            </nav>
+            <div class="catalog-hero-row">
+                <div>
+                    <p class="kicker"><span>INDEX</span> THE LIBRARY / 游戏资料库</p>
+                    <h1 class="catalog-title">游戏库<span>。</span></h1>
+                    <p class="catalog-subtitle">按你的方式，找到下一部好游戏。 <em>Find your next favourite.</em></p>
+                </div>
+                <div class="catalog-hero-art" aria-hidden="true">
+                    <span class="catalog-shape catalog-shape--blue"></span>
+                    <span class="catalog-shape catalog-shape--lime"></span>
+                    <span class="catalog-shape catalog-shape--ring"></span>
+                    <span class="catalog-hero-word">GAMES</span>
+                </div>
+            </div>
+            <div class="catalog-facts">
+                <div><strong th:text="${stats.gameCount}">24</strong><span>部精选游戏</span></div>
+                <div><strong th:text="${stats.genreCount}">8</strong><span>种游戏类型</span></div>
+                <div><strong th:text="${stats.creatorCount}">23</strong><span>位主创</span></div>
+                <div><strong th:text="${stats.criticReviewCount}">1421</strong><span>MC 媒体评测</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 筛选 + 结果。两者放在同一个 form 中，排序和侧栏筛选可以一起提交。 -->
+    <section class="catalog-body">
+        <div class="container">
+            <form class="catalog-layout" id="catalog-form" th:action="@{/games}" method="get">
+                <input th:if="${catalog.filter.size != 12}" type="hidden" name="size" th:value="${catalog.filter.size}">
+
+                <aside class="filter-panel" aria-label="筛选游戏">
+                    <div class="filter-head">
+                        <span>筛选条件</span>
+                        <small>FILTERS</small>
+                    </div>
+                    <button class="filter-mobile-toggle" type="button" aria-expanded="false" aria-controls="filter-fields">
+                        <span>展开 / 收起筛选条件</span>
+                        <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-chevron-down}"></use></svg>
+                    </button>
+                    <div class="filter-fields" id="filter-fields">
+                        <div class="filter-group">
+                            <label class="filter-label" for="filter-keyword">搜索关键词</label>
+                            <div class="filter-search">
+                                <input id="filter-keyword" type="search" name="keyword"
+                                       th:value="${catalog.filter.keyword}"
+                                       placeholder="游戏名、厂商、主创…" autocomplete="off">
+                                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-search}"></use></svg>
+                            </div>
+                        </div>
+
+                        <fieldset class="filter-group filter-genres">
+                            <legend class="filter-label">游戏类型 <small>GENRE</small></legend>
+                            <label class="genre-radio">
+                                <input type="radio" name="genre" value="" th:checked="${catalog.filter.genre == null}">
+                                <span class="radio-mark" aria-hidden="true"></span>
+                                <span class="radio-label">全部类型</span>
+                                <em th:text="${stats.gameCount}">24</em>
+                            </label>
+                            <label class="genre-radio" th:each="genre : ${catalog.options.genres}">
+                                <input type="radio" name="genre" th:value="${genre.slug}"
+                                       th:checked="${catalog.filter.genre == genre.slug}">
+                                <span class="radio-mark" aria-hidden="true"></span>
+                                <span class="radio-label" th:text="${genre.name}">动作角色扮演</span>
+                                <em th:text="${genre.gameCount}">5</em>
+                            </label>
+                        </fieldset>
+
+                        <div class="filter-group">
+                            <label class="filter-label" for="filter-developer">开发商 <small>DEVELOPER</small></label>
+                            <div class="select-wrap">
+                                <select id="filter-developer" name="developer">
+                                    <option value="">全部开发商</option>
+                                    <option th:each="option : ${catalog.options.developers}"
+                                            th:value="${option.value}"
+                                            th:selected="${catalog.filter.developer == option.value}"
+                                            th:text="|${option.label} (${option.count})|">FromSoftware (2)</option>
+                                </select>
+                                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-chevron-down}"></use></svg>
+                            </div>
+                        </div>
+
+                        <div class="filter-group">
+                            <label class="filter-label" for="filter-publisher">发行商 <small>PUBLISHER</small></label>
+                            <div class="select-wrap">
+                                <select id="filter-publisher" name="publisher">
+                                    <option value="">全部发行商</option>
+                                    <option th:each="option : ${catalog.options.publishers}"
+                                            th:value="${option.value}"
+                                            th:selected="${catalog.filter.publisher == option.value}"
+                                            th:text="|${option.label} (${option.count})|">Larian Studios (1)</option>
+                                </select>
+                                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-chevron-down}"></use></svg>
+                            </div>
+                        </div>
+
+                        <div class="filter-group">
+                            <label class="filter-label" for="filter-creator">制作人 / 主创 <small>CREATOR</small></label>
+                            <div class="select-wrap">
+                                <select id="filter-creator" name="creator">
+                                    <option value="">全部主创</option>
+                                    <option th:each="option : ${catalog.options.creators}"
+                                            th:value="${option.value}"
+                                            th:selected="${catalog.filter.creator == option.value}"
+                                            th:text="|${option.label} (${option.count})|">Hidetaka Miyazaki (2)</option>
+                                </select>
+                                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-chevron-down}"></use></svg>
+                            </div>
+                        </div>
+
+                        <div class="filter-row">
+                            <div class="filter-group">
+                                <label class="filter-label" for="filter-platform">平台</label>
+                                <div class="select-wrap">
+                                    <select id="filter-platform" name="platform">
+                                        <option value="">全部平台</option>
+                                        <option th:each="option : ${catalog.options.platforms}"
+                                                th:value="${option.value}"
+                                                th:selected="${catalog.filter.platform == option.value}"
+                                                th:text="|${option.label} (${option.count})|">PC (24)</option>
+                                    </select>
+                                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-chevron-down}"></use></svg>
+                                </div>
+                            </div>
+                            <div class="filter-group">
+                                <label class="filter-label" for="filter-year">年份</label>
+                                <div class="select-wrap">
+                                    <select id="filter-year" name="year">
+                                        <option value="">全部年份</option>
+                                        <option th:each="option : ${catalog.options.years}"
+                                                th:value="${option.value}"
+                                                th:selected="${catalog.filter.yearValue == option.value}"
+                                                th:text="${option.label}">2025</option>
+                                    </select>
+                                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-chevron-down}"></use></svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="filter-row">
+                            <div class="filter-group">
+                                <label class="filter-label" for="filter-minMc">Metacritic</label>
+                                <div class="select-wrap">
+                                    <select id="filter-minMc" name="minMc">
+                                        <option value="">不限分数</option>
+                                        <option value="80" th:selected="${catalog.filter.minMcValue == '80'}">80 分及以上</option>
+                                        <option value="85" th:selected="${catalog.filter.minMcValue == '85'}">85 分及以上</option>
+                                        <option value="90" th:selected="${catalog.filter.minMcValue == '90'}">90 分及以上</option>
+                                        <option value="95" th:selected="${catalog.filter.minMcValue == '95'}">95 分及以上</option>
+                                    </select>
+                                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-chevron-down}"></use></svg>
+                                </div>
+                            </div>
+                            <div class="filter-group">
+                                <label class="filter-label" for="filter-minIgn">IGN</label>
+                                <div class="select-wrap">
+                                    <select id="filter-minIgn" name="minIgn">
+                                        <option value="">不限分数</option>
+                                        <option value="80" th:selected="${catalog.filter.minIgnValue == '80'}">8.0 分及以上</option>
+                                        <option value="85" th:selected="${catalog.filter.minIgnValue == '85'}">8.5 分及以上</option>
+                                        <option value="90" th:selected="${catalog.filter.minIgnValue == '90'}">9.0 分及以上</option>
+                                        <option value="95" th:selected="${catalog.filter.minIgnValue == '95'}">9.5 分及以上</option>
+                                    </select>
+                                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-chevron-down}"></use></svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="filter-actions">
+                            <button class="btn btn--primary btn--block" type="submit">
+                                应用筛选
+                                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-right}"></use></svg>
+                            </button>
+                            <a class="filter-reset" th:href="@{/games}">清除全部条件</a>
+                        </div>
+                    </div>
+                </aside>
+
+                <div class="catalog-results">
+                    <div class="catalog-toolbar">
+                        <div>
+                            <p class="result-count">
+                                <strong th:text="${catalog.page.totalElements}">24</strong>
+                                <span>部作品</span>
+                            </p>
+                            <p class="result-caption" th:text="|第 ${catalog.page.page} / ${catalog.page.totalPages} 页 · 每页 ${catalog.page.size} 部|">
+                                第 1 / 2 页 · 每页 12 部
+                            </p>
+                        </div>
+                        <label class="sort-control" for="sort-select">
+                            <span>排序</span>
+                            <span class="select-wrap select-wrap--inline">
+                                <select id="sort-select" name="sort">
+                                    <option th:each="entry : ${sortOptions}"
+                                            th:value="${entry.key}"
+                                            th:selected="${catalog.filter.sort == entry.key}"
+                                            th:text="${entry.value}">综合推荐</option>
+                                </select>
+                                <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-chevron-down}"></use></svg>
+                            </span>
+                        </label>
+                    </div>
+
+                    <div class="active-filters" th:if="${!catalog.activeFilters.isEmpty()}">
+                        <span class="active-filters-label">已选条件</span>
+                        <a class="filter-chip" th:each="active : ${catalog.activeFilters}"
+                           th:href="@{/games} + ${active.removeQuery}"
+                           th:aria-label="'移除条件：' + ${active.label}">
+                            <span th:text="${active.label}">类型：角色扮演</span>
+                            <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-close}"></use></svg>
+                        </a>
+                        <a class="clear-all" th:href="@{/games}">全部清除</a>
+                    </div>
+
+                    <div class="game-grid" th:if="${!catalog.page.items.isEmpty()}">
+                        <th:block th:each="game, iter : ${catalog.page.items}">
+                            <article th:replace="~{fragments/ui :: gameCard(${game}, ${(catalog.page.page - 1) * catalog.page.size + iter.count})}"></article>
+                        </th:block>
+                    </div>
+
+                    <div class="empty-state" th:if="${catalog.page.items.isEmpty()}">
+                        <span class="empty-mark" aria-hidden="true">∅</span>
+                        <p class="kicker">NO MATCH / 暂时没有结果</p>
+                        <h2>这一组条件，<br>还没遇到对的游戏。</h2>
+                        <p>试着放宽评分、换一个年份，或者清除关键词再找一次。当前库里一共有 <strong th:text="${stats.gameCount}">24</strong> 部作品。</p>
+                        <a class="btn btn--primary" th:href="@{/games}">
+                            清除条件，重新逛逛
+                            <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-right}"></use></svg>
+                        </a>
+                    </div>
+
+                    <nav class="pagination" th:if="${catalog.page.totalPages > 1}" aria-label="游戏库分页">
+                        <a class="page-btn page-btn--nav" th:classappend="${!catalog.page.hasPrevious} ? ' is-disabled'"
+                           th:href="@{/games} + ${catalog.filter.queryStringForPage(catalog.page.hasPrevious ? catalog.page.page - 1 : 1)}"
+                           th:aria-disabled="${!catalog.page.hasPrevious} ? 'true' : null">
+                            <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-left}"></use></svg>
+                            <span>上一页</span>
+                        </a>
+                        <div class="page-numbers">
+                            <a class="page-btn" th:each="i : ${#numbers.sequence(1, catalog.page.totalPages)}"
+                               th:classappend="${i == catalog.page.page} ? ' is-active'"
+                               th:href="@{/games} + ${catalog.filter.queryStringForPage(i)}"
+                               th:text="${i}"
+                               th:aria-current="${i == catalog.page.page} ? 'page' : null">1</a>
+                        </div>
+                        <a class="page-btn page-btn--nav" th:classappend="${!catalog.page.hasNext} ? ' is-disabled'"
+                           th:href="@{/games} + ${catalog.filter.queryStringForPage(catalog.page.hasNext ? catalog.page.page + 1 : catalog.page.page)}"
+                           th:aria-disabled="${!catalog.page.hasNext} ? 'true' : null">
+                            <span>下一页</span>
+                            <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons.svg#i-arrow-right}"></use></svg>
+                        </a>
+                    </nav>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
