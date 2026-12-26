@@ -6,13 +6,41 @@
 <!--命名空间：将接口关联-->
 <mapper namespace="com.example.demo.mapper.EmpMapper">
 
-    <!-- 根据部门编号查询指定的员工信息   -->
-    <select id="dynamicSelect" parameterType="map" resultType="map">
-        select empno,ename,job,mgr,hiredate,sal,comm,deptno
-        from empdb.emp
+    <!-- 提交评分 -->
+    <insert id="addScore" parameterType="map">        <!-- 对应方法和传入参数 -->
+        insert into score
+        (user_id, target_id, score, comment, create_time)     <!-- 评分内容 -->
+        values
+        (#{userId}, #{targetId}, #{score}, #{comment}, now())
+    </insert>
+
+    <!-- 查询评分列表 -->
+    <select id="selectScoreList" parameterType="map" resultType="map">
+        select
+        id,
+        user_id,
+        target_id,
+        score,
+        comment,
+        create_time
+        from score
         <where>
-            <if test="deptno !=null and deptno !=''">
-                deptno = #{deptno}
+            <if test="targetId != null and targetId != ''">
+                target_id = #{targetId}
+            </if>
+        </where>
+        order by create_time desc         <!-- 按照平分时间倒叙排列 -->
+    </select>
+
+    <!-- 查询平均分和评分人数 -->
+    <select id="selectScoreStat" parameterType="map" resultType="map">
+        select
+        avg(score) as avgScore,
+        count(*) as total
+        from score
+        <where>
+            <if test="targetId != null and targetId != ''">
+                target_id = #{targetId}
             </if>
         </where>
     </select>

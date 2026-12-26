@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-// 业务层的类--用于处理业务数据（获取映射层查询的员工信息）
+// 业务层的类--用于处理业务数据
 @Service
 public class EmpService {
 
@@ -16,24 +16,50 @@ public class EmpService {
     @Resource
     private EmpMapper empMapper;
 
-    // 根据部门编号查询指定的员工信息
-    public Map<String,Object> searchEmpInfo(Map<String,Object> parameter){
-        Map<String,Object> map = new HashMap<>();
-        // 调用映射层的接口方法查询指定的员工信息
-        List<Map<String,Object>> list = this.empMapper.dynamicSelect(parameter);
-        if (!list.isEmpty()){
-            map.put("code",0);
-            map.put("flag",true);
-            map.put("message","查询成功！");
-            map.put("data",list);
+    // 提交评分
+    public Map<String, Object> addScore(Map<String, Object> params) {
+        Map<String, Object> result = new HashMap<>();       //结果的Map
+
+        int rows = empMapper.addScore(params);         //rows表示插入了几行
+
+        if (rows > 0) {
+            result.put("code", 0);                    //状态码 程序判断用的
+            result.put("flag", true);                 //操作是否成功
+            result.put("message", "评分成功!");
+        } else {
+            result.put("code", 1);
+            result.put("flag", false);
+            result.put("message", "评分失败!");
         }
-        else {
-            map.put("code",1);
-            map.put("flag",false);
-            map.put("message","很抱歉，暂无数据");
-        }
-        return  map;
+
+        return result;
     }
 
+    // 查询评分列表
+    public Map<String, Object> selectScoreList(Map<String, Object> params) {
+        Map<String, Object> result = new HashMap<>();
 
+        List<Map<String, Object>> list = empMapper.selectScoreList(params);
+
+        result.put("code", 0);
+        result.put("flag", true);
+        result.put("message", "查询成功!");
+        result.put("data", list);
+
+        return result;
+    }
+
+    // 查询平均分和评分人数
+    public Map<String, Object> selectScoreStat(Map<String, Object> params) {
+        Map<String, Object> result = new HashMap<>();
+
+        Map<String, Object> stat = empMapper.selectScoreStat(params);
+
+        result.put("code", 0);
+        result.put("flag", true);
+        result.put("message", "查询成功!");
+        result.put("data", stat);
+
+        return result;
+    }
 }
