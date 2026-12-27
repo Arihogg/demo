@@ -7,6 +7,10 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="demo" />
+<<<<<<< Updated upstream
+=======
+        <module name="frame-game-atlas" />
+>>>>>>> Stashed changes
       </profile>
     </annotationProcessing>
   </component>
