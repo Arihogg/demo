@@ -217,12 +217,16 @@ database/
 └── seed.sql                       24 部游戏 + 4 首电台曲目与完整署名
 
 docs/
+├── ARCHITECTURE.md                Service ↔ DTO 数据流图解（C4 / UML 时序 / 类图 / 装配图）
+├── diagrams/                      Mermaid 图源与 SVG / PNG 导出
 ├── MUSIC_CREDITS.md               CC BY 4.0 逐首署名、许可与来源核查
 ├── screenshots/                   桌面 / 手机端效果截图
 └── licenses/                      4 套站内字体的 SIL OFL 许可证
 
 scripts/init-database.ps1          一键初始化 / 更新数据库
 ```
+
+> 想看「Service 怎么把 `List<Game>` 装配成 `PageResult<GameView>`、页面和 API 又是怎么复用这些 DTO 的」，可以配合 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 阅读：里面有 C4 风格组件图、UML 时序图、DTO 类图和运行时装配图。
 
 ### 一个列表请求是怎么走的
 

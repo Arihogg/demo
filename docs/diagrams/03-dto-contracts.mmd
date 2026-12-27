@@ -1,0 +1,204 @@
+classDiagram
+direction LR
+
+namespace PageComposition {
+  class CatalogPageView {
+    <<DTO>>
+    -PageResult~GameView~ page
+    -CatalogFilterOptions options
+    -GameFilter filter
+    -List~ActiveFilterView~ activeFilters
+  }
+  class HomeViewModel {
+    <<DTO>>
+    -List~GameView~ featured
+    -List~GameView~ topRated
+    -List~GameView~ latest
+    -List~Genre~ genres
+    -List~CollectionView~ collections
+    -CatalogStats stats
+    +getHero() GameView
+    +getSpotlight() List~GameView~
+  }
+  class GameDetailView {
+    <<DTO>>
+    -GameView game
+    -List~String~ paragraphs
+    -List~GameView~ similar
+  }
+}
+
+namespace CommonDTO {
+  class PageResult~T~ {
+    <<DTO>>
+    -List~T~ items
+    -int page
+    -int size
+    -long totalElements
+    -int totalPages
+    -boolean hasPrevious
+    -boolean hasNext
+  }
+  class ApiResponse~T~ {
+    <<DTO>>
+    -boolean success
+    -T data
+    -String message
+    +ok(T data) ApiResponse~T~
+    +fail(String message) ApiResponse~T~
+  }
+  class CatalogFilterOptions {
+    <<DTO>>
+    -List~Genre~ genres
+    -List~FilterOption~ developers
+    -List~FilterOption~ publishers
+    -List~FilterOption~ creators
+    -List~FilterOption~ platforms
+    -List~FilterOption~ years
+  }
+  class FilterOption {
+    <<DTO>>
+    -String value
+    -String label
+    -long count
+  }
+  class ActiveFilterView {
+    <<DTO>>
+    -String key
+    -String label
+    -String removeQuery
+  }
+  class CatalogStats {
+    <<DTO>>
+    -long gameCount
+    -long criticReviewCount
+    -long genreCount
+    -long creatorCount
+    -long companyCount
+  }
+  class CollectionView {
+    <<DTO>>
+    -EditorialCollection collection
+    -List~CollectionEntry~ entries
+  }
+  class CollectionEntry {
+    <<DTO>>
+    -GameView game
+    -String note
+    -int displayOrder
+  }
+  class GameView {
+    <<DTO>>
+    -Game game
+    -List~Genre~ genres
+    -List~CompanyRef~ developers
+    -List~CompanyRef~ publishers
+    -List~CreatorRef~ creators
+    -List~PlatformRef~ platforms
+    -List~TagRef~ tags
+    -List~Score~ scores
+    +getMc() Score
+    +getIgn() Score
+    +getPrimaryGenre() Genre
+  }
+}
+
+namespace Model {
+  class Game {
+    <<model · game 表>>
+    -Long id
+    -String slug
+    -String titleZh
+    -String summary
+    -String description
+    -Integer releaseYear
+    -String coverUrl
+    -String accentColor
+  }
+  class GameFilter {
+    <<model · 查询条件>>
+    -String keyword
+    -String genre
+    -String developer
+    -String publisher
+    -String creator
+    -String platform
+    -Integer year
+    -Integer minMc
+    -Integer minIgn
+    -String sort
+    -int page
+    -int size
+  }
+  class Genre {
+    <<model · genre>>
+    -Integer id
+    -String slug
+    -String name
+    -String accentColor
+  }
+  class CompanyRef {
+    <<model · 关系行>>
+    -Long gameId
+    -String name
+    -String role
+  }
+  class CreatorRef {
+    <<model · 关系行>>
+    -Long gameId
+    -String name
+    -String roleLabel
+  }
+  class PlatformRef {
+    <<model · 关系行>>
+    -Long gameId
+    -String name
+  }
+  class TagRef {
+    <<model · 关系行>>
+    -Long gameId
+    -String name
+  }
+  class Score {
+    <<model · game_score>>
+    -Long gameId
+    -String sourceCode
+    -BigDecimal score
+    -String platformLabel
+    +getScoreText() String
+  }
+  class EditorialCollection {
+    <<model · 片单>>
+    -Integer id
+    -String title
+    -String subtitle
+  }
+}
+
+CatalogPageView *-- "1" PageResult~GameView~ : page
+CatalogPageView *-- "1" CatalogFilterOptions : options
+CatalogPageView *-- "1" GameFilter : filter
+CatalogPageView *-- "0..*" ActiveFilterView : activeFilters
+CatalogFilterOptions *-- "0..*" FilterOption : developers / publishers / ...
+CatalogFilterOptions o-- "0..*" Genre : genres
+
+PageResult~GameView~ o-- "0..*" GameView : items
+GameView o-- "1" Game : game
+GameView *-- "0..*" Genre : genres
+GameView *-- "0..*" CompanyRef : developers / publishers
+GameView *-- "0..*" CreatorRef : creators
+GameView *-- "0..*" PlatformRef : platforms
+GameView *-- "0..*" TagRef : tags
+GameView *-- "0..*" Score : scores
+
+HomeViewModel o-- "0..*" GameView : featured / topRated / latest
+HomeViewModel *-- "0..*" CollectionView : collections
+HomeViewModel *-- "1" CatalogStats : stats
+HomeViewModel o-- "0..*" Genre : genres
+CollectionView o-- "1" EditorialCollection : collection
+CollectionView *-- "0..*" CollectionEntry : entries
+CollectionEntry o-- "1" GameView : game
+
+GameDetailView o-- "1" GameView : game
+GameDetailView o-- "0..*" GameView : similar
+ApiResponse~T~ o-- "0..1" PageResult~GameView~ : data（列表 API 时）

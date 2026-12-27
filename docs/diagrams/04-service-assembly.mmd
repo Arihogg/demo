@@ -1,0 +1,49 @@
+flowchart TB
+  subgraph INPUT["输入 · GameMapper.findPage() 的返回"]
+    GAMES["List&lt;Game&gt; games（示例：genre=rpg 的 4 条）<br/>顺序：[15, 2, 13, 17] → 极乐迪斯科 / 博德之门 3 / 暗喻幻想 / 光与影<br/>每条只有 game 主表字段，没有任何关联对象"]
+  end
+
+  subgraph ASSEMBLY["GameService.toViews(games) · 一次调用内的数据装配"]
+    SHELL["Step 1 · 建空壳并建索引<br/>LinkedHashMap&lt;Long, GameView&gt; views<br/>views.put(game.id, new GameView().setGame(game))"]
+    QUERY["Step 2 · 用同一组 ids 发 6 条 IN 批量查询<br/>findGenresByGameIds · findCompaniesByGameIds · findCreatorsByGameIds<br/>findPlatformsByGameIds · findTagsByGameIds · findScoresByGameIds"]
+    GENRE["按 row.gameId → views.get(gameId).genres.add(genre)"]
+    COMPANY["同一批 CompanyRef 按 role 分流<br/>DEVELOPER → developers；PUBLISHER → publishers"]
+    OTHER["CreatorRef / PlatformRef / TagRef<br/>按 row.gameId 回填对应列表"]
+    SCORE["Score 行按 row.gameId → scores.add(score)<br/>每部游戏两行：METACRITIC(百分制) + IGN(百分制)"]
+    ORDER["Step 3 · 按输入 games 的原顺序取回<br/>games.stream().map(g → views.get(g.id)).toList()"]
+  end
+
+  subgraph OUTPUT["输出 · 返回给 Controller 的 DTO"]
+    VIEW["GameView · 极乐迪斯科：最终剪辑版<br/>game = Game(id=15, titleZh=..., coverUrl=...)<br/>genres = [RPG] · developers = [ZA/UM] · publishers = [ZA/UM]<br/>creators = [Robert Kurvitz] · platforms = [PC, PS5, Xbox, Switch, PS4, Xbox One]<br/>tags = [叙事驱动, 侦探, 黑色幽默, 独立, 多结局, 悬疑]<br/>scores = [Score(METACRITIC, 97, PC), Score(IGN, 100, PC)]<br/>getMc() / getIgn() 在读取时从 scores 中筛选"]
+    PAGE["PageResult&lt;GameView&gt;<br/>items=[4 个 GameView] · page=1 · size=12 · totalElements=4 · totalPages=1"]
+    CATALOG["CatalogPageView<br/>page + options: CatalogFilterOptions + filter: GameFilter<br/>+ activeFilters: [ActiveFilterView(类型：角色扮演)]"]
+    DETAIL["GameDetailView（详情页分支）<br/>game: GameView · paragraphs: List&lt;String&gt; · similar: 3 个 GameView"]
+    HOME["HomeViewModel（首页分支）<br/>featured · topRated · latest · genres · collections · stats"]
+    API["ApiResponse&lt;PageResult&lt;GameView&gt;&gt;（JSON API 分支）<br/>success=true · data=page · message='ok'"]
+  end
+
+  GAMES --> SHELL
+  SHELL --> QUERY
+  QUERY --> GENRE
+  QUERY --> COMPANY
+  QUERY --> OTHER
+  QUERY --> SCORE
+  GENRE --> ORDER
+  COMPANY --> ORDER
+  OTHER --> ORDER
+  SCORE --> ORDER
+  ORDER --> VIEW
+  VIEW --> PAGE
+  PAGE --> CATALOG
+  VIEW --> DETAIL
+  PAGE --> API
+  VIEW --> HOME
+
+  classDef input fill:#e8e2d3,stroke:#10110f,color:#10110f,stroke-width:2px;
+  classDef step fill:#e4e9ff,stroke:#10110f,color:#10110f,stroke-width:2px;
+  classDef dto fill:#ffffff,stroke:#2844f5,color:#10110f,stroke-width:2px;
+  classDef page fill:#d8ff3e,stroke:#10110f,color:#10110f,stroke-width:2px;
+  class GAMES input;
+  class SHELL,QUERY,GENRE,COMPANY,OTHER,SCORE,ORDER step;
+  class VIEW,PAGE,DETAIL,HOME,API dto;
+  class CATALOG page;

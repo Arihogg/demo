@@ -1,0 +1,41 @@
+sequenceDiagram
+  autonumber
+  actor U as 浏览器 / frame.js
+  participant PC as PageController
+  participant CS as CatalogService
+  participant GS as GameService
+  participant M as Mapper + XML
+  participant DB as MySQL
+
+  U->>PC: GET /games?genre=rpg&sort=mc_desc&page=1
+  PC->>PC: GameFilter.from(params)<br/>清洗空值 · 数字校验 · 排序白名单
+  PC->>CS: getFilterOptions()
+  CS->>M: CatalogMapper.findGenresWithCounts()<br/>findCompanyOptions(role) ...
+  M->>DB: SELECT ... GROUP BY / JOIN
+  DB-->>M: 类型 / 公司 / 平台 / 年份行
+  M-->>CS: List<Genre> · List<FilterOption>
+  CS-->>PC: CatalogFilterOptions（DTO）
+  PC->>CS: getStats()
+  CS-->>PC: CatalogStats（DTO）<br/>由 CatalogMapper.getStats() 直接映射
+  PC->>GS: search(filter)
+  GS->>M: GameMapper.count(filter)
+  M->>DB: SELECT COUNT(*) ... WHERE ...
+  DB-->>M: 4
+  M-->>GS: total = 4L
+  GS->>GS: totalPages = ceil(4 / 12) = 1<br/>page 钳制到 [1, 1]
+  GS->>M: GameMapper.findPage(filter, offset=0, limit=12)
+  M->>DB: SELECT game 主表列 ... ORDER BY ... LIMIT 12
+  DB-->>M: 4 行 game 主表数据
+  M-->>GS: List<Game>（纯主表实体）
+  Note over GS,M: toViews(games)：用当前 4 个 gameId 发 6 次 IN 批量查询；查询数恒定，不随结果条数增长
+  GS->>M: findGenresByGameIds · findCompaniesByGameIds<br/>findCreatorsByGameIds · findPlatformsByGameIds<br/>findTagsByGameIds · findScoresByGameIds
+  M->>DB: 6 × SELECT ... WHERE game_id IN (15, 2, 13, 17)
+  DB-->>M: 各关联表的行（每行都带 game_id）
+  M-->>GS: Genre / CompanyRef / CreatorRef / PlatformRef / TagRef / Score 列表
+  GS->>GS: LinkedHashMap<gameId, GameView>：先建空壳<br/>再按 row.gameId 把关联对象塞进对应 GameView
+  GS-->>PC: PageResult<GameView>（DTO）<br/>items[4] · page=1 · size=12 · totalElements=4 · totalPages=1
+  PC->>PC: buildActiveFilters(...) → List<ActiveFilterView><br/>new CatalogPageView(page, options, filter, activeFilters)
+  PC->>PC: Model{catalog, stats, sortOptions, ...}<br/>返回视图名 "games" → Thymeleaf 渲染
+  PC-->>U: 200 text/html（完整 HTML）
+  U->>U: DOMParser → 只取 nextDoc.getElementById("main")<br/>replaceWith(importedMain)；播放器不在 main 内所以不动
+  Note over U,PC: REST 分支：GameApiController 调同一个 GameService.search(filter)<br/>把 PageResult<GameView> 放进 ApiResponse → Jackson 输出 JSON

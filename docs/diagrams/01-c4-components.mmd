@@ -1,0 +1,60 @@
+flowchart LR
+  subgraph CLIENT["① 客户端 / Browser"]
+    direction TB
+    UI["Thymeleaf 页面<br/><small>首屏 HTML · 模板结构</small>"]
+    NAV["frame.js<br/><small>异步导航 · 预取 · History</small>"]
+    RADIO["player.js<br/><small>常驻播放器 · 队列</small>"]
+  end
+
+  subgraph WEB["② Web 接入层"]
+    direction TB
+    PC["PageController<br/><small>/ · /games · /games/{slug}</small>"]
+    AC["GameApiController<br/>MusicApiController<br/><small>/api/v1/**</small>"]
+  end
+
+  subgraph SERVICE["③ Service 业务层 + DTO 出参"]
+    direction TB
+    CS["CatalogService<br/><small>首页 · 筛选项 · 统计 · 片单</small>"]
+    GS["GameService<br/><small>检索 · 分页 · 详情 · 装配</small>"]
+    MS["MusicService<br/><small>播放列表</small>"]
+    DTO["dto 包 · Service → Controller 的契约<br/><small>GameView · PageResult&lt;T&gt; · CatalogFilterOptions<br/>CatalogStats · CatalogPageView · HomeViewModel<br/>GameDetailView · CollectionView · ApiResponse&lt;T&gt; ...</small>"]
+  end
+
+  subgraph MAPPER["④ Mapper 数据访问层"]
+    direction TB
+    CM["CatalogMapper<br/><small>+ CatalogMapper.xml</small>"]
+    GM["GameMapper<br/><small>+ GameMapper.xml</small>"]
+    MM["MusicMapper<br/><small>+ MusicMapper.xml</small>"]
+  end
+
+  DB[("MySQL · gameatlas<br/><small>game · game_genre · game_score<br/>company · creator · music_track ...</small>")]
+
+  UI -.->|"点击 / 表单提交"| NAV
+  NAV -->|"GET 下一张完整 HTML"| PC
+  RADIO -->|"GET tracks（仅首次）"| AC
+  PC -->|"首页 / 筛选项 / 统计"| CS
+  PC -->|"search / getDetail"| GS
+  AC -->|"复用同一套 Service"| GS
+  AC --> MS
+  CS -->|"getGamesByIds(ids)"| GS
+  CS -->|"选项 / 统计 / 片单关系"| CM
+  GS -->|"筛选 / 分页 / 批量关联"| GM
+  MS --> MM
+  GS -.->|"装配 / 返回"| DTO
+  CS -.->|"组装 / 返回"| DTO
+  GM --> DB
+  CM --> DB
+  MM --> DB
+
+  classDef client fill:#d8ff3e,stroke:#10110f,color:#10110f,stroke-width:2px;
+  classDef web fill:#2844f5,stroke:#10110f,color:#ffffff,stroke-width:2px;
+  classDef service fill:#e4e9ff,stroke:#10110f,color:#10110f,stroke-width:2px;
+  classDef contract fill:#ffffff,stroke:#2844f5,color:#10110f,stroke-width:2px,stroke-dasharray:6 4;
+  classDef mapper fill:#e8e2d3,stroke:#10110f,color:#10110f,stroke-width:2px;
+  classDef database fill:#10110f,stroke:#10110f,color:#f4f0e6,stroke-width:2px;
+  class UI,NAV,RADIO client;
+  class PC,AC web;
+  class CS,GS,MS service;
+  class DTO contract;
+  class CM,GM,MM mapper;
+  class DB database;
