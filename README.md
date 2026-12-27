@@ -110,29 +110,11 @@ powershell -ExecutionPolicy Bypass -File .\scripts\init-database.ps1
 脚本会：
 
 1. 执行 `database/schema.sql`：创建 `gameatlas` 数据库与所有表、索引、外键；
-2. 执行 `database/seed.sql`：导入 24 部游戏及其类型、平台、标签、公司、主创、双来源评分、编辑片单，以及 FRAME RADIO 的 4 首曲目与授权署名。
+2. 执行 `database/seed.sql`：导入 24 部游戏及其类型、平台、标签、公司、主创、双来源评分和编辑片单。
 
 脚本是幂等的：重复执行会更新种子资料，**不会删除你后来自己加进去、且不在种子列表中的游戏**。脚本默认与 `application.properties` 使用相同数据库连接，也可用环境变量覆盖（见下一节）。
 
 如果你更习惯 Navicat / MySQL Workbench：先执行 `database/schema.sql`，再执行 `database/seed.sql`。两个文件都是 UTF-8，请确保连接编码是 `utf8mb4`。
-
-### 已有旧数据库？只补音乐这一张表
-
-如果组员本地已经有旧版 `gameatlas`（游戏资料页面能打开），但新版播放器提示“电台暂时离线”，说明本地数据库缺少 `music_track` 表。**只需要执行一个增量 SQL 文件**：
-
-[database/music_player_patch.sql](database/music_player_patch.sql)
-
-- 会创建 `music_track` 表（如果已存在则保持表结构）并写入 / 更新 4 首 FreeVibeVault 曲目与完整 CC BY 4.0 署名；
-- **不会**修改或清空 `game`、`game_score` 等已有游戏资料；
-- 可重复执行，不影响后来自己添加的其它表或曲目。
-
-在 Navicat / DataGrip / MySQL Workbench 中连接到本地 `gameatlas` 后执行这个文件即可；也可以命令行：
-
-```powershell
-cmd /c "mysql -h 127.0.0.1 -u root -p --default-character-set=utf8mb4 < database\music_player_patch.sql"
-```
-
-执行完成后应看到 4 行曲目、`active_music_tracks = 4`。重启应用后打开首页，右下角播放器应能正常加载；也可以直接访问 `http://localhost:8080/api/v1/music/tracks` 验证返回 `"success": true` 且 `data` 有 4 条。若数据库是全新的（连 `game` 表也没有），请使用完整的 `schema.sql + seed.sql`。
 
 ### 2. 启动
 
@@ -232,8 +214,7 @@ src/main/resources/
 
 database/
 ├── schema.sql                     建库建表（含索引、外键、字段中文注释）
-├── seed.sql                       24 部游戏 + 4 首电台曲目与完整署名
-└── music_player_patch.sql         已有旧库专用：只补 music_track 与 4 首曲目（幂等、不动游戏数据）
+└── seed.sql                       24 部游戏 + 4 首电台曲目与完整署名
 
 docs/
 ├── ARCHITECTURE.md                Service ↔ DTO 数据流图解（C4 / UML 时序 / 类图 / 装配图）
