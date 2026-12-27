@@ -16,9 +16,14 @@
     $env:DB_USERNAME = 'root'
     $env:DB_PASSWORD = 'your-password'
     .\scripts\init-database.ps1
+
+.EXAMPLE
+    # 已有数据库只补本轮新增的用户、评分、评论表，不重跑种子数据
+    .\scripts\init-database.ps1 -SchemaOnly
 #>
 param(
-    [string]$MysqlExe = ''
+    [string]$MysqlExe = '',
+    [switch]$SchemaOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -70,11 +75,15 @@ try {
         -RedirectStandardInput $schemaPath -NoNewWindow -Wait -PassThru
     if ($schemaProcess.ExitCode -ne 0) { throw "建表脚本执行失败（退出码 $($schemaProcess.ExitCode)）" }
 
-    $seedProcess = Start-Process -FilePath $MysqlExe -ArgumentList $mysqlArgs `
-        -RedirectStandardInput $seedPath -NoNewWindow -Wait -PassThru
-    if ($seedProcess.ExitCode -ne 0) { throw "种子数据导入失败（退出码 $($seedProcess.ExitCode)）" }
+    if ($SchemaOnly) {
+        Write-Host '✓ 表结构已更新（已跳过种子数据）。'
+    } else {
+        $seedProcess = Start-Process -FilePath $MysqlExe -ArgumentList $mysqlArgs `
+            -RedirectStandardInput $seedPath -NoNewWindow -Wait -PassThru
+        if ($seedProcess.ExitCode -ne 0) { throw "种子数据导入失败（退出码 $($seedProcess.ExitCode)）" }
 
-    Write-Host '✓ gameatlas 数据库已初始化 / 更新。'
+        Write-Host '✓ gameatlas 数据库已初始化 / 更新。'
+    }
     Write-Host '  接着运行：mvn spring-boot:run，然后打开 http://localhost:8080'
 }
 finally {

@@ -21,8 +21,6 @@ public class CurrentUserAdvice {
                 && authentication.isAuthenticated()
                 && !(authentication instanceof AnonymousAuthenticationToken);
         model.addAttribute("currentUsername", loggedIn ? authentication.getName() : null);
-        model.addAttribute("isAdmin", loggedIn && authentication.getAuthorities().stream()
-                .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority())));
         model.addAttribute("loginRedirect", resolveLoginRedirect(request));
     }
 

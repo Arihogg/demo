@@ -61,7 +61,6 @@
                 </button>
             </form>
             <div class="header-auth">
-                <a th:if="${isAdmin}" class="header-auth-link header-admin-link" th:href="@{/admin}">管理后台</a>
                 <a th:if="${currentUsername == null}" class="header-auth-link"
                    th:href="@{/login(redirect=${loginRedirect})}">登录</a>
                 <form th:if="${currentUsername != null}" th:action="@{/logout}" method="post" class="header-auth-form">

@@ -213,6 +213,108 @@
                 </aside>
             </div>
 
+            <!-- 玩家社区：评分与评论 -->
+            <section class="community-section" id="community" aria-labelledby="community-title">
+                <header class="community-heading">
+                    <div>
+                        <p class="kicker"><span>04</span> PLAYER VOICE</p>
+                        <h2 id="community-title">把分数之外，<br><em>也留在这里。</em></h2>
+                    </div>
+                    <p class="community-heading-text">媒体评分是一种视角，玩家体验是另一种。登录后写下你的分数和评论。</p>
+                </header>
+
+                <div class="community-grid">
+                    <section class="rating-panel" id="rating" aria-labelledby="rating-title">
+                        <div class="rating-panel-head">
+                            <div>
+                                <p class="community-kicker">PLAYER SCORE</p>
+                                <h3 id="rating-title">玩家评分</h3>
+                            </div>
+                            <div class="rating-summary" aria-label="玩家平均分">
+                                <strong th:text="${community.ratingCount > 0} ? ${#numbers.formatDecimal(community.averageRating, 1, 1)} : '—'">—</strong>
+                                <span>/ 10</span>
+                            </div>
+                        </div>
+                        <p class="rating-count" th:if="${community.ratingCount == 0}">还没有玩家评分</p>
+                        <p class="rating-count" th:unless="${community.ratingCount == 0}"
+                           th:text="|${community.ratingCount} 位玩家评分|">0 位玩家评分</p>
+
+                        <p class="community-message" role="status" th:if="${ratingMessage != null}"
+                           th:text="${ratingMessage}">评分已保存</p>
+
+                        <form class="rating-form" th:if="${currentUsername != null}"
+                              th:action="@{/games/{slug}/rating(slug=${game.slug})}" method="post">
+                            <label class="community-label" for="rating-score">我的评分</label>
+                            <div class="rating-form-row">
+                                <select id="rating-score" name="score" required>
+                                    <option value="">选择 1–10</option>
+                                    <option th:each="score : ${#numbers.sequence(1, 10)}"
+                                            th:value="${score}" th:text="${score}"
+                                            th:selected="${community.myRating == score}">8</option>
+                                </select>
+                                <button class="btn btn--primary" type="submit"
+                                        th:text="${community.myRating == null ? '提交评分' : '更新评分'}">提交评分</button>
+                            </div>
+                        </form>
+
+                        <p class="community-login-hint" th:if="${currentUsername == null}">
+                            <a th:href="@{/login(redirect=${loginRedirect + '#rating'})}">登录</a>
+                            后给这部游戏打分。
+                        </p>
+                        <p class="community-rule">每个账号对一部游戏保留一条评分，重复提交会覆盖上一次分数。</p>
+                    </section>
+
+                    <section class="comments-panel" id="comments" aria-labelledby="comments-title">
+                        <div class="comments-head">
+                            <div>
+                                <p class="community-kicker">COMMENTS</p>
+                                <h3 id="comments-title">玩家评论</h3>
+                            </div>
+                            <span class="comments-count" th:text="|${community.comments.size()} 条|">0 条</span>
+                        </div>
+
+                        <p class="community-message" role="status" th:if="${commentMessage != null}"
+                           th:text="${commentMessage}">评论已发表</p>
+
+                        <form class="comment-form" th:if="${currentUsername != null}"
+                              th:action="@{/games/{slug}/comments(slug=${game.slug})}" method="post">
+                            <label class="sr-only" for="comment-content">评论内容</label>
+                            <textarea id="comment-content" name="content" rows="4" maxlength="1000"
+                                      placeholder="写下你的游戏体验，或对这部作品的一句话……" required></textarea>
+                            <div class="comment-form-foot">
+                                <span>最多 1000 字，发表后对所有访客可见。</span>
+                                <button class="btn btn--primary" type="submit">发表评论</button>
+                            </div>
+                        </form>
+
+                        <p class="community-login-hint" th:if="${currentUsername == null}">
+                            <a th:href="@{/login(redirect=${loginRedirect + '#comments'})}">登录</a>
+                            后参与评论。
+                        </p>
+
+                        <p class="comment-empty" th:if="${community.comments.isEmpty()}">
+                            还没有评论。成为第一个留下感受的人。
+                        </p>
+
+                        <div class="comment-list" th:if="${!community.comments.isEmpty()}">
+                            <article class="comment-card" th:each="comment : ${community.comments}">
+                                <header class="comment-meta">
+                                    <strong th:text="${comment.username}">玩家</strong>
+                                    <time th:text="${comment.createdAtText}">2026-12-27 16:00</time>
+                                </header>
+                                <p class="comment-content" th:text="${comment.content}">一条玩家评论。</p>
+                                <form class="comment-delete"
+                                      th:if="${currentUsername != null and currentUsername == comment.username}"
+                                      th:action="@{/games/{slug}/comments/{commentId}/delete(slug=${game.slug}, commentId=${comment.id})}"
+                                      method="post">
+                                    <button type="submit">删除</button>
+                                </form>
+                            </article>
+                        </div>
+                    </section>
+                </div>
+            </section>
+
             <!-- 相似推荐：共享类型越多越靠前 -->
             <section class="similar-section" th:if="${!detail.similar.isEmpty()}">
                 <header class="section-head section-head--compact">

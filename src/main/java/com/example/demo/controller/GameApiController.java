@@ -2,13 +2,18 @@ package com.example.demo.controller;
 
 import com.example.demo.dto.ApiResponse;
 import com.example.demo.dto.CatalogFilterOptions;
+import com.example.demo.dto.GameCommunityView;
 import com.example.demo.dto.GameDetailView;
 import com.example.demo.dto.GameView;
 import com.example.demo.dto.HomeViewModel;
 import com.example.demo.dto.PageResult;
+import com.example.demo.dto.RatingSummary;
+import com.example.demo.model.Game;
 import com.example.demo.model.GameFilter;
 import com.example.demo.service.CatalogService;
+import com.example.demo.service.CommentService;
 import com.example.demo.service.GameService;
+import com.example.demo.service.RatingService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,10 +32,17 @@ import java.util.Map;
 public class GameApiController {
     private final GameService gameService;
     private final CatalogService catalogService;
+    private final RatingService ratingService;
+    private final CommentService commentService;
 
-    public GameApiController(GameService gameService, CatalogService catalogService) {
+    public GameApiController(GameService gameService,
+                             CatalogService catalogService,
+                             RatingService ratingService,
+                             CommentService commentService) {
         this.gameService = gameService;
         this.catalogService = catalogService;
+        this.ratingService = ratingService;
+        this.commentService = commentService;
     }
 
     @GetMapping("/games")
@@ -41,6 +53,17 @@ public class GameApiController {
     @GetMapping("/games/{slug}")
     public ApiResponse<GameDetailView> game(@PathVariable String slug) {
         return ApiResponse.ok(gameService.getDetail(slug));
+    }
+
+    @GetMapping("/games/{slug}/community")
+    public ApiResponse<GameCommunityView> community(@PathVariable String slug) {
+        Game game = gameService.getGameBySlug(slug);
+        RatingSummary summary = ratingService.getSummary(game.getId());
+        GameCommunityView view = new GameCommunityView();
+        view.setAverageRating(summary.getAverageRating());
+        view.setRatingCount(summary.getRatingCount());
+        view.setComments(commentService.getComments(game.getId()));
+        return ApiResponse.ok(view);
     }
 
     @GetMapping("/filters")

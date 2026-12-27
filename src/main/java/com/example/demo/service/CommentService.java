@@ -1,6 +1,5 @@
 package com.example.demo.service;
 
-import com.example.demo.dto.AdminCommentView;
 import com.example.demo.dto.CommentView;
 import com.example.demo.mapper.CommentMapper;
 import org.springframework.stereotype.Service;
@@ -22,19 +21,6 @@ public class CommentService {
 
     public List<CommentView> getComments(long gameId) {
         return commentMapper.findByGameId(gameId);
-    }
-
-    public List<AdminCommentView> getAllForAdmin() {
-        return commentMapper.findAllForAdmin();
-    }
-
-    public long countAllComments() {
-        return commentMapper.countAll();
-    }
-
-    @Transactional
-    public boolean deleteAny(long commentId) {
-        return commentMapper.deleteAny(commentId) > 0;
     }
 
     @Transactional
