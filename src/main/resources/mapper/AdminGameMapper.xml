@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.mapper.AdminGameMapper">
+
+    <sql id="GameColumns">
+        id, slug, title, title_zh, tagline, summary, description,
+        release_date, release_year, cover_url, hero_url, accent_color,
+        average_hours, popularity, featured, featured_rank
+    </sql>
+
+    <select id="findAll" resultType="com.example.demo.model.Game">
+        SELECT <include refid="GameColumns"/>
+        FROM game
+        ORDER BY id ASC
+    </select>
+
+    <select id="findById" resultType="com.example.demo.model.Game">
+        SELECT <include refid="GameColumns"/>
+        FROM game
+        WHERE id = #{id}
+    </select>
+
+    <select id="findIdBySlug" resultType="java.lang.Long">
+        SELECT id FROM game WHERE slug = #{slug}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO game (
+            slug, title, title_zh, tagline, summary, description,
+            release_date, release_year, cover_url, hero_url, accent_color,
+            average_hours, popularity, featured, featured_rank
+        ) VALUES (
+            #{slug}, #{title}, #{titleZh}, #{tagline}, #{summary}, #{description},
+            #{releaseDate}, #{releaseYear}, #{coverUrl}, #{heroUrl}, #{accentColor},
+            #{averageHours}, #{popularity}, #{featured}, #{featuredRank}
+        )
+    </insert>
+
+    <update id="update">
+        UPDATE game
+        SET slug = #{slug},
+            title = #{title},
+            title_zh = #{titleZh},
+            tagline = #{tagline},
+            summary = #{summary},
+            description = #{description},
+            release_date = #{releaseDate},
+            release_year = #{releaseYear},
+            cover_url = #{coverUrl},
+            hero_url = #{heroUrl},
+            accent_color = #{accentColor},
+            average_hours = #{averageHours},
+            popularity = #{popularity},
+            featured = #{featured},
+            featured_rank = #{featuredRank}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM game WHERE id = #{id}
+    </delete>
+
+    <select id="findAllTags" resultType="com.example.demo.model.TagRef">
+        SELECT id, slug, name FROM tag ORDER BY name ASC, id ASC
+    </select>
+
+    <delete id="deleteGenres">
+        DELETE FROM game_genre WHERE game_id = #{gameId}
+    </delete>
+    <insert id="insertGenres">
+        INSERT INTO game_genre (game_id, genre_id)
+        SELECT #{gameId}, id FROM genre WHERE slug IN
+        <foreach collection="slugs" item="slug" open="(" separator="," close=")">#{slug}</foreach>
+    </insert>
+
+    <delete id="deletePlatforms">
+        DELETE FROM game_platform WHERE game_id = #{gameId}
+    </delete>
+    <insert id="insertPlatforms">
+        INSERT INTO game_platform (game_id, platform_id)
+        SELECT #{gameId}, id FROM platform WHERE slug IN
+        <foreach collection="slugs" item="slug" open="(" separator="," close=")">#{slug}</foreach>
+    </insert>
+
+    <delete id="deleteTags">
+        DELETE FROM game_tag WHERE game_id = #{gameId}
+    </delete>
+    <insert id="insertTags">
+        INSERT INTO game_tag (game_id, tag_id)
+        SELECT #{gameId}, id FROM tag WHERE slug IN
+        <foreach collection="slugs" item="slug" open="(" separator="," close=")">#{slug}</foreach>
+    </insert>
+
+    <delete id="deleteCompanies">
+        DELETE FROM game_company WHERE game_id = #{gameId}
+    </delete>
+    <insert id="insertDevelopers">
+        INSERT INTO game_company (game_id, company_id, role)
+        SELECT #{gameId}, id, 'DEVELOPER' FROM company WHERE slug IN
+        <foreach collection="slugs" item="slug" open="(" separator="," close=")">#{slug}</foreach>
+    </insert>
+    <insert id="insertPublishers">
+        INSERT INTO game_company (game_id, company_id, role)
+        SELECT #{gameId}, id, 'PUBLISHER' FROM company WHERE slug IN
+        <foreach collection="slugs" item="slug" open="(" separator="," close=")">#{slug}</foreach>
+    </insert>
+
+    <delete id="deleteCreators">
+        DELETE FROM game_creator WHERE game_id = #{gameId}
+    </delete>
+    <insert id="insertCreator">
+        INSERT INTO game_creator (game_id, creator_id, role_label, display_order)
+        SELECT #{gameId}, id, #{roleLabel}, #{displayOrder}
+        FROM creator
+        WHERE slug = #{slug}
+    </insert>
+
+    <insert id="upsertScore">
+        INSERT INTO game_score (
+            game_id, source_code, score, scale, review_count,
+            platform_label, source_url, score_date
+        ) VALUES (
+            #{gameId}, #{sourceCode}, #{score}, 100, #{reviewCount},
+            #{platformLabel}, #{sourceUrl}, #{scoreDate}
+        )
+        ON DUPLICATE KEY UPDATE
+            score = VALUES(score),
+            scale = VALUES(scale),
+            review_count = VALUES(review_count),
+            platform_label = VALUES(platform_label),
+            source_url = VALUES(source_url),
+            score_date = VALUES(score_date)
+    </insert>
+
+</mapper>

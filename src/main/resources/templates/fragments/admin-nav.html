@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav class="admin-nav" th:fragment="adminNav" aria-label="管理后台导航">
+    <a th:href="@{/admin}" th:classappend="${adminSection == 'dashboard'} ? ' is-active'">后台总览</a>
+    <a th:href="@{/admin/games}" th:classappend="${adminSection == 'games'} ? ' is-active'">游戏管理</a>
+    <a th:href="@{/admin/users}" th:classappend="${adminSection == 'users'} ? ' is-active'">用户管理</a>
+    <a th:href="@{/admin/comments}" th:classappend="${adminSection == 'comments'} ? ' is-active'">评论管理</a>
+</nav>
+</body>
+</html>

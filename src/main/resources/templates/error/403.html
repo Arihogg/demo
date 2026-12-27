@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${pageDescription})}">
+    <title>403 · 没有权限｜FRAME 帧评</title>
+</head>
+<body class="page-error">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header th:replace="~{fragments/layout :: siteHeader(${activeNav})}"></header>
+
+<main id="main" class="error-main">
+    <div class="container error-grid">
+        <div class="error-art" aria-hidden="true">
+            <span class="error-shape error-shape--square"></span>
+            <span class="error-shape"></span>
+            <span class="error-code">4<span>0</span>3</span>
+        </div>
+        <div class="error-copy">
+            <p class="kicker"><span>ERROR 403</span> ADMIN ONLY</p>
+            <h1>这个页面<br>只对管理员开放。</h1>
+            <p>你当前的账号没有访问管理后台的权限。普通用户可以浏览资料、评分和评论；只有管理员可以管理游戏、用户和评论。</p>
+            <div class="error-actions">
+                <a class="btn btn--primary" th:href="@{/}">
+                    回到首页
+                    <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-arrow-right}"></use></svg>
+                </a>
+                <a class="btn btn--outline" th:href="@{/games}">去游戏库</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<aside th:replace="~{fragments/layout :: musicPlayer}"></aside>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

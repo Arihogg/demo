@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${pageDescription})}">
+    <title>新增游戏｜FRAME 帧评</title>
+</head>
+<body class="page-admin">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header th:replace="~{fragments/layout :: siteHeader(${activeNav})}"></header>
+
+<main id="main" class="admin-main">
+    <div class="container">
+        <header class="admin-heading">
+            <div>
+                <p class="kicker"><span>ADMIN</span> GAME FILE</p>
+                <h1 th:text="${gameId == null ? '新增游戏。' : '编辑游戏。'}">新增游戏。</h1>
+                <p>维护游戏主资料、双来源评分与关联信息。</p>
+            </div>
+            <a class="btn btn--outline" th:href="@{/admin/games}">返回列表</a>
+        </header>
+        <nav th:replace="~{fragments/admin-nav :: adminNav}"></nav>
+
+        <p class="admin-message is-error" role="alert" th:if="${error != null}" th:text="${error}">请检查表单</p>
+
+        <form class="admin-form" th:object="${gameForm}" th:action="@{${formAction}}" method="post">
+            <input type="hidden" th:field="*{id}" th:if="${gameForm.id != null}">
+
+            <fieldset class="admin-fieldset">
+                <legend>基础资料</legend>
+                <div class="admin-form-grid">
+                    <div class="admin-field">
+                        <label for="slug">slug</label>
+                        <input id="slug" type="text" th:field="*{slug}" maxlength="100" required
+                               placeholder="例如 outer-wilds">
+                        <small>URL 标识，只能包含小写字母、数字和短横线。</small>
+                    </div>
+                    <div class="admin-field">
+                        <label for="releaseDate">发售日期</label>
+                        <input id="releaseDate" type="date" th:field="*{releaseDate}" required>
+                    </div>
+                    <div class="admin-field">
+                        <label for="title">英文名</label>
+                        <input id="title" type="text" th:field="*{title}" maxlength="160" required>
+                    </div>
+                    <div class="admin-field">
+                        <label for="titleZh">中文名</label>
+                        <input id="titleZh" type="text" th:field="*{titleZh}" maxlength="160" required>
+                    </div>
+                    <div class="admin-field admin-field--full">
+                        <label for="tagline">一句话钩子</label>
+                        <input id="tagline" type="text" th:field="*{tagline}" maxlength="240" required>
+                    </div>
+                    <div class="admin-field admin-field--full">
+                        <label for="summary">短简介</label>
+                        <textarea id="summary" th:field="*{summary}" rows="3" maxlength="600" required></textarea>
+                    </div>
+                    <div class="admin-field admin-field--full">
+                        <label for="description">简介正文</label>
+                        <textarea id="description" th:field="*{description}" rows="9" required></textarea>
+                        <small>段落之间用空行分隔；页面会自动拆成多个段落。</small>
+                    </div>
+                    <div class="admin-field">
+                        <label for="coverUrl">封面地址</label>
+                        <input id="coverUrl" type="text" th:field="*{coverUrl}" maxlength="255" required
+                               placeholder="/images/covers/xxx.jpg">
+                    </div>
+                    <div class="admin-field">
+                        <label for="heroUrl">头图地址</label>
+                        <input id="heroUrl" type="text" th:field="*{heroUrl}" maxlength="255"
+                               placeholder="/images/heroes/xxx.jpg">
+                    </div>
+                    <div class="admin-field">
+                        <label for="accentColor">主题强调色</label>
+                        <input id="accentColor" type="text" th:field="*{accentColor}" maxlength="7" required
+                               placeholder="#D8FF3E">
+                    </div>
+                    <div class="admin-field">
+                        <label for="averageHours">主线时长（小时）</label>
+                        <input id="averageHours" type="number" min="0" max="65535" th:field="*{averageHours}" required>
+                    </div>
+                    <div class="admin-field">
+                        <label for="popularity">编辑热度（0–100）</label>
+                        <input id="popularity" type="number" min="0" max="100" th:field="*{popularity}" required>
+                    </div>
+                    <div class="admin-field">
+                        <label for="featuredRank">焦点顺序</label>
+                        <input id="featuredRank" type="number" min="0" max="255" th:field="*{featuredRank}">
+                        <small>只有勾选“首页焦点”时生效。</small>
+                    </div>
+                    <label class="admin-check admin-check--single">
+                        <input type="checkbox" th:field="*{featured}">
+                        <span>首页焦点</span>
+                    </label>
+                </div>
+            </fieldset>
+
+            <fieldset class="admin-fieldset">
+                <legend>双来源评分</legend>
+                <p class="admin-form-note">IGN 在数据库中按百分制保存：90 显示为页面上的 9.0。</p>
+                <div class="admin-form-grid">
+                    <div class="admin-field">
+                        <label for="mcScore">Metacritic 分数</label>
+                        <input id="mcScore" type="number" min="1" max="100" th:field="*{mcScore}" required>
+                    </div>
+                    <div class="admin-field">
+                        <label for="mcReviewCount">MC 评测数量</label>
+                        <input id="mcReviewCount" type="number" min="1" th:field="*{mcReviewCount}" required>
+                    </div>
+                    <div class="admin-field">
+                        <label for="mcPlatformLabel">MC 评测平台</label>
+                        <input id="mcPlatformLabel" type="text" maxlength="40" th:field="*{mcPlatformLabel}" required>
+                    </div>
+                    <div class="admin-field">
+                        <label for="mcScoreDate">MC 快照日期</label>
+                        <input id="mcScoreDate" type="date" th:field="*{mcScoreDate}" required>
+                    </div>
+                    <div class="admin-field admin-field--full">
+                        <label for="mcSourceUrl">MC 来源链接</label>
+                        <input id="mcSourceUrl" type="url" maxlength="500" th:field="*{mcSourceUrl}" required>
+                    </div>
+                    <div class="admin-field">
+                        <label for="ignScore">IGN 分数（百分制）</label>
+                        <input id="ignScore" type="number" min="1" max="100" th:field="*{ignScore}" required>
+                    </div>
+                    <div class="admin-field">
+                        <label for="ignReviewCount">IGN 评测数量</label>
+                        <input id="ignReviewCount" type="number" min="1" th:field="*{ignReviewCount}" required>
+                    </div>
+                    <div class="admin-field">
+                        <label for="ignPlatformLabel">IGN 评测平台</label>
+                        <input id="ignPlatformLabel" type="text" maxlength="40" th:field="*{ignPlatformLabel}" required>
+                    </div>
+                    <div class="admin-field">
+                        <label for="ignScoreDate">IGN 快照日期</label>
+                        <input id="ignScoreDate" type="date" th:field="*{ignScoreDate}" required>
+                    </div>
+                    <div class="admin-field admin-field--full">
+                        <label for="ignSourceUrl">IGN 来源链接</label>
+                        <input id="ignSourceUrl" type="url" maxlength="500" th:field="*{ignSourceUrl}" required>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset class="admin-fieldset">
+                <legend>类型、平台与标签</legend>
+                <div class="admin-option-group">
+                    <h3>游戏类型（至少选择一项）</h3>
+                    <div class="admin-check-grid">
+                        <label class="admin-check" th:each="genre : ${options.genres}">
+                            <input type="checkbox" th:field="*{genreSlugs}" th:value="${genre.slug}">
+                            <span th:text="${genre.name}">动作角色扮演</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="admin-option-group">
+                    <h3>支持平台</h3>
+                    <div class="admin-check-grid">
+                        <label class="admin-check" th:each="platform : ${options.platforms}">
+                            <input type="checkbox" th:field="*{platformSlugs}" th:value="${platform.value}">
+                            <span th:text="${platform.label}">PC</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="admin-option-group">
+                    <h3>玩法与气质标签</h3>
+                    <div class="admin-check-grid">
+                        <label class="admin-check" th:each="tag : ${tags}">
+                            <input type="checkbox" th:field="*{tagSlugs}" th:value="${tag.slug}">
+                            <span th:text="${tag.name}">开放世界</span>
+                        </label>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset class="admin-fieldset">
+                <legend>开发、发行与主创</legend>
+                <div class="admin-option-group">
+                    <h3>开发商</h3>
+                    <div class="admin-check-grid admin-check-grid--wide">
+                        <label class="admin-check" th:each="company : ${options.developers}">
+                            <input type="checkbox" th:field="*{developerSlugs}" th:value="${company.value}">
+                            <span th:text="${company.label}">FromSoftware</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="admin-option-group">
+                    <h3>发行商</h3>
+                    <div class="admin-check-grid admin-check-grid--wide">
+                        <label class="admin-check" th:each="company : ${options.publishers}">
+                            <input type="checkbox" th:field="*{publisherSlugs}" th:value="${company.value}">
+                            <span th:text="${company.label}">Bandai Namco Entertainment</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="admin-option-group">
+                    <h3>主创 / 制作人</h3>
+                    <div class="admin-check-grid admin-check-grid--wide">
+                        <label class="admin-check" th:each="creator : ${options.creators}">
+                            <input type="checkbox" th:field="*{creatorSlugs}" th:value="${creator.value}">
+                            <span th:text="${creator.label}">Hidetaka Miyazaki</span>
+                        </label>
+                    </div>
+                    <p class="admin-form-note">编辑已有游戏时，保留主创原有的身份标签；新增勾选的主创默认身份为“主创”。</p>
+                </div>
+            </fieldset>
+
+            <div class="admin-form-actions">
+                <button class="btn btn--primary" type="submit">保存游戏</button>
+                <a class="btn btn--outline" th:href="@{/admin/games}">取消</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<aside th:replace="~{fragments/layout :: musicPlayer}"></aside>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
