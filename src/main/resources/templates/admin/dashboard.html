@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${pageDescription})}">
+    <title>管理后台｜FRAME 帧评</title>
+</head>
+<body class="page-admin">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header th:replace="~{fragments/layout :: siteHeader(${activeNav})}"></header>
+
+<main id="main" class="admin-main">
+    <div class="container">
+        <header class="admin-heading">
+            <div>
+                <p class="kicker"><span>ADMIN</span> FRAME CONTROL ROOM</p>
+                <h1>后台总览<span>。</span></h1>
+                <p>管理游戏资料、注册用户和玩家评论。</p>
+            </div>
+            <a class="btn btn--primary" th:href="@{/admin/games/new}">新增游戏</a>
+        </header>
+        <nav th:replace="~{fragments/admin-nav :: adminNav}"></nav>
+
+        <div class="admin-stats">
+            <article class="admin-stat">
+                <span class="admin-stat-label">游戏</span>
+                <strong th:text="${stats.gameCount}">24</strong>
+                <a th:href="@{/admin/games}">管理游戏</a>
+            </article>
+            <article class="admin-stat">
+                <span class="admin-stat-label">注册用户</span>
+                <strong th:text="${userCount}">0</strong>
+                <a th:href="@{/admin/users}">管理用户</a>
+            </article>
+            <article class="admin-stat">
+                <span class="admin-stat-label">玩家评论</span>
+                <strong th:text="${commentCount}">0</strong>
+                <a th:href="@{/admin/comments}">审核评论</a>
+            </article>
+            <article class="admin-stat">
+                <span class="admin-stat-label">游戏类型</span>
+                <strong th:text="${stats.genreCount}">8</strong>
+                <a th:href="@{/games}">查看资料库</a>
+            </article>
+        </div>
+
+        <div class="admin-home-grid">
+            <a class="admin-home-card" th:href="@{/admin/games}">
+                <span>01</span>
+                <h2>游戏管理</h2>
+                <p>新增、编辑和删除游戏，管理类型、平台、标签、厂商、主创和双来源评分。</p>
+            </a>
+            <a class="admin-home-card" th:href="@{/admin/users}">
+                <span>02</span>
+                <h2>用户管理</h2>
+                <p>查看注册用户，调整用户角色，禁用或恢复普通用户。</p>
+            </a>
+            <a class="admin-home-card" th:href="@{/admin/comments}">
+                <span>03</span>
+                <h2>评论管理</h2>
+                <p>查看全部玩家评论，并删除违反规则的评论。</p>
+            </a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<aside th:replace="~{fragments/layout :: musicPlayer}"></aside>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

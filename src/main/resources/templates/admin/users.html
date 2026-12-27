@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${pageDescription})}">
+    <title>用户管理｜FRAME 帧评</title>
+</head>
+<body class="page-admin">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header th:replace="~{fragments/layout :: siteHeader(${activeNav})}"></header>
+
+<main id="main" class="admin-main">
+    <div class="container">
+        <header class="admin-heading">
+            <div>
+                <p class="kicker"><span>ADMIN</span> ACCOUNTS</p>
+                <h1>用户管理<span>。</span></h1>
+                <p>调整用户角色，控制账号是否能够登录。</p>
+            </div>
+        </header>
+        <nav th:replace="~{fragments/admin-nav :: adminNav}"></nav>
+
+        <p class="admin-message" role="status" th:if="${message != null}" th:text="${message}">用户状态已更新</p>
+        <p class="admin-message is-error" role="alert" th:if="${error != null}" th:text="${error}">操作失败</p>
+
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>用户名</th>
+                    <th>角色</th>
+                    <th>状态</th>
+                    <th>注册时间</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="user : ${users}">
+                    <td th:text="${user.id}">1</td>
+                    <td>
+                        <strong th:text="${user.username}">admin</strong>
+                        <small th:if="${user.id == currentUserId}">当前登录账号</small>
+                    </td>
+                    <td>
+                        <span class="role-badge" th:classappend="${user.admin} ? ' is-admin'" th:text="${user.role}">USER</span>
+                    </td>
+                    <td>
+                        <span class="status-badge" th:classappend="${!user.enabled} ? ' is-disabled'"
+                              th:text="${user.enabled ? '启用' : '已禁用'}">启用</span>
+                    </td>
+                    <td th:text="${user.createdAt}">2026-12-27 17:00:00</td>
+                    <td class="admin-actions">
+                        <form class="admin-inline-form" th:action="@{/admin/users/{id}/role(id=${user.id})}" method="post">
+                            <select name="role" th:disabled="${user.id == currentUserId}">
+                                <option value="USER" th:selected="${user.role == 'USER'}">USER</option>
+                                <option value="ADMIN" th:selected="${user.role == 'ADMIN'}">ADMIN</option>
+                            </select>
+                            <button class="btn btn--outline btn--small" type="submit"
+                                    th:disabled="${user.id == currentUserId}">保存角色</button>
+                        </form>
+                        <form class="admin-inline-form" th:action="@{/admin/users/{id}/toggle(id=${user.id})}" method="post">
+                            <button class="btn btn--small" th:classappend="${user.enabled} ? ' btn--danger' : ' btn--primary'"
+                                    type="submit" th:disabled="${user.id == currentUserId}"
+                                    th:text="${user.enabled ? '禁用' : '启用'}">禁用</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<aside th:replace="~{fragments/layout :: musicPlayer}"></aside>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

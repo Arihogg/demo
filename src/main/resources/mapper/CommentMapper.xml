@@ -13,6 +13,19 @@
         ORDER BY c.created_at DESC, c.id DESC
     </select>
 
+    <select id="findAllForAdmin" resultType="com.example.demo.dto.AdminCommentView">
+        SELECT c.id, c.game_id, g.slug AS game_slug, g.title_zh AS game_title,
+               u.username, c.content, c.created_at
+        FROM user_comment c
+        JOIN game g ON g.id = c.game_id
+        JOIN app_user u ON u.id = c.user_id
+        ORDER BY c.created_at DESC, c.id DESC
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM user_comment
+    </select>
+
     <insert id="insert">
         INSERT INTO user_comment (game_id, user_id, content)
         VALUES (#{gameId}, #{userId}, #{content})
@@ -23,6 +36,10 @@
         WHERE id = #{commentId}
           AND game_id = #{gameId}
           AND user_id = #{userId}
+    </delete>
+
+    <delete id="deleteAny">
+        DELETE FROM user_comment WHERE id = #{commentId}
     </delete>
 
 </mapper>

@@ -86,6 +86,14 @@ public class PageController {
         return "games";
     }
 
+    @GetMapping("/403")
+    public String forbidden(Model model) {
+        model.addAttribute("activeNav", "error");
+        model.addAttribute("pageTitle", "403 · 没有权限｜FRAME 帧评");
+        model.addAttribute("pageDescription", "这个页面只对管理员开放。");
+        return "error/403";
+    }
+
     @GetMapping("/games/{slug}")
     public String gameDetail(@PathVariable String slug, Authentication authentication, Model model) {
         GameDetailView detail = gameService.getDetail(slug);

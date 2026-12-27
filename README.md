@@ -4,7 +4,7 @@
 
 FRAME 是一座为游戏建立的编辑档案。它把 **Metacritic** 与 **IGN** 的媒体评分并排呈现，允许按 **类型、开发商、发行商、制作人 / 主创、平台、年份、最低评分** 交叉筛选，并用更接近游戏杂志、而不是后台管理系统的视觉语言把资料展示出来。
 
-当前版本在「游戏资料库」之上，又加入了 **FRAME RADIO 常驻音乐播放器**、**无刷新异步导航（PJAX / History API + View Transitions）**，以及 **账号注册 / 登录、玩家评分与评论**。正在播放的音乐不会因为站内换页、筛选、分页或浏览器前进后退而中断；玩家评分和评论来自真实的注册用户，不使用假数据。长篇杂谈、文章编辑器与后台管理仍留待下一阶段。
+当前版本在「游戏资料库」之上，又加入了 **FRAME RADIO 常驻音乐播放器**、**无刷新异步导航（PJAX / History API + View Transitions）**，以及 **账号注册 / 登录、玩家评分与评论、管理员后台**。正在播放的音乐不会因为站内换页、筛选、分页或浏览器前进后退而中断；玩家评分和评论来自真实的注册用户，管理员可以管理游戏、用户与评论。
 
 ## 一眼看成品
 
@@ -43,6 +43,15 @@ FRAME 是一座为游戏建立的编辑档案。它把 **Metacritic** 与 **IGN*
 - **安全边界**：资料浏览、音乐和原有只读 API 保持匿名可访问；所有 `POST /games/**` 与 `POST /api/**` 需要登录，CSRF 默认开启。REST API 只新增了社区只读接口，没有开放 JSON 写接口。
 - **社区数据独立**：玩家评分保存在 `user_rating`，评论保存在 `user_comment`，不写进媒体评分表 `game_score`，不混淆数据口径。
 
+### 管理员后台（本轮新增）
+
+- **角色区分**：`app_user.role` 分为 `USER` 和 `ADMIN`；`/admin/**` 只允许管理员访问，普通用户访问返回自定义 403 页面。
+- **初始管理员**：默认账号为 `admin` / `Admin@123456`，启动时账号不存在会自动创建；可用 `ADMIN_USERNAME`、`ADMIN_PASSWORD` 覆盖。同名账号已存在时不会重置密码，也不会把普通用户自动提权。默认密码仅用于本地演示，公开部署前必须修改。
+- **游戏 CRUD**：`/admin/games` 支持新增、编辑、删除；表单可维护游戏基础字段、类型、平台、标签、开发商、发行商、主创以及 Metacritic / IGN 评分。
+- **用户管理**：`/admin/users` 支持查看用户、修改角色、启用 / 禁用账号；禁止管理员修改自己、禁用自己或移除最后一个管理员。
+- **评论管理**：`/admin/comments` 可查看全部玩家评论并删除任意评论。
+- **删除保护**：删除游戏会级联删除该游戏的媒体评分、玩家评分和评论，页面会二次确认。
+
 ### 页面
 
 - **首页 `/`**
@@ -69,7 +78,11 @@ FRAME 是一座为游戏建立的编辑档案。它把 **Metacritic** 与 **IGN*
   - 玩家评论区：发表评论、评论列表、删除自己的评论
   - 相似游戏推荐：先看共享类型数量，再看共享标签与热度
 - **登录 `/login`、注册 `/register`**：注册后回到登录页；登录后回到原来浏览的页面，支持安全站内跳转校验
-- **自定义 404 / 500 页面**，不向访问者暴露 Java 堆栈
+- **管理后台 `/admin`**
+  - `/admin/games`：游戏列表、新增、编辑、删除
+  - `/admin/users`：角色修改、启用 / 禁用
+  - `/admin/comments`：查看全部评论、删除任意评论
+- **自定义 404 / 500 / 403 页面**，不向访问者暴露 Java 堆栈
 - **REST API**：页面与 API 共用同一套 Service / Mapper，规则不分叉
 
 ### 后端 / 数据
@@ -82,8 +95,9 @@ FRAME 是一座为游戏建立的编辑档案。它把 **Metacritic** 与 **IGN*
 - 封面 / 头图 / 字体全部本地静态资源，不依赖外站热链
 - 图片与字体 30 天强缓存，HTML/CSS/JS `must-revalidate`，开启响应压缩
 - 音频 / 封面也站内缓存，音频通过 Spring 静态资源处理器支持 `Range` 请求（`206 Partial Content`）
-- Spring Security 负责会话认证、BCrypt 密码哈希、表单登录与 CSRF 防护
-- `GameFilter`、分页钳制、组合筛选、评分排序、详情装配、电台曲目与授权字段、用户注册、评分、评论、跳转校验等 26 个 JUnit 测试（其中 8 个集成测试依赖已初始化的 MySQL）
+- Spring Security 负责会话认证、BCrypt 密码哈希、表单登录、角色权限与 CSRF 防护
+- `ROLE_USER` / `ROLE_ADMIN` 角色体系；管理后台与普通用户操作隔离
+- `GameFilter`、分页钳制、组合筛选、评分排序、详情装配、电台曲目与授权字段、用户注册、评分、评论、管理员角色与游戏校验等 34 个 JUnit 测试（其中 8 个集成测试依赖已初始化的 MySQL）
 
 ### 基础数据
 
@@ -99,7 +113,7 @@ FRAME 是一座为游戏建立的编辑档案。它把 **Metacritic** 与 **IGN*
 | 主创 / 制作人 / 总监 | 23 |
 | 编辑主题片单 | 3（共 12 条收录） |
 | FRAME RADIO 背景音乐（CC BY 4.0） | 4 |
-| 注册用户 | 初始 0（通过 `/register` 创建） |
+| 注册用户 | 初始 0（通过 `/register` 创建；管理员由环境变量引导创建） |
 | 玩家评分 / 玩家评论 | 初始 0（运行时写入） |
 
 游戏覆盖 2015–2025 年的动作角色扮演、角色扮演、动作冒险、第一人称射击、平台跳跃、Roguelike、策略卡牌、解谜探索等方向，既有《艾尔登法环》《博德之门 3》《荒野大镖客：救赎 2》，也有《动物井》《茧》《小丑牌》《邪恶冥刻》等独立作品，方便演示不同条件组合。
@@ -128,7 +142,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\init-database.ps1
 
 脚本是幂等的：重复执行会更新种子资料，**不会删除你后来自己加进去、且不在种子列表中的游戏**。脚本默认与 `application.properties` 使用相同数据库连接，也可用环境变量覆盖（见下一节）。
 
-如果数据库已经初始化过，只想补充本轮新增的 `app_user`、`user_rating`、`user_comment` 三张表，可以只执行建表脚本，不重跑种子数据：
+如果数据库已经初始化过，只想补充本轮新增的 `app_user`、`user_rating`、`user_comment` 表，并为旧 `app_user` 表补上 `role` 列，可以只执行建表脚本，不重跑种子数据：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\init-database.ps1 -SchemaOnly
@@ -193,6 +207,24 @@ server.port=${SERVER_PORT:8080}
 | `DB_PASSWORD` | `root` | 数据库密码 |
 | `SERVER_PORT` | `8080` | HTTP 端口 |
 | `THYMELEAF_CACHE` | `true` | 开发模板时可设为 `false` |
+| `ADMIN_USERNAME` | `admin` | 初始管理员用户名 |
+| `ADMIN_PASSWORD` | `Admin@123456` | 初始管理员密码，需满足至少 6 位、UTF-8 编码不超过 72 字节 |
+
+默认管理员：
+
+```text
+用户名：admin
+密码：  Admin@123456
+```
+
+公开部署前请通过环境变量修改密码：
+
+```powershell
+$env:ADMIN_USERNAME = "admin"
+$env:ADMIN_PASSWORD = "你自己的强密码"
+```
+
+启动项目后，如果默认 `admin` 不存在会自动创建；如果用户名已存在但不是 `ADMIN`，系统只记录警告，不会自动提权。默认密码只适合本地演示。
 
 > 注意：原来的教程 `empdb` 数据库和 `emp` / `dept` 表完全没有改动；新站使用独立数据库 `gameatlas`。
 
@@ -205,6 +237,8 @@ src/main/java/com/example/demo/
 │   ├── PageController.java        /、/games、/games/{slug}
 │   ├── AuthController.java        /login、/register
 │   ├── GameInteractionController.java  评分、评论、删除评论的 POST 接口
+│   ├── AdminController.java       /admin、/admin/users、/admin/comments
+│   ├── AdminGameController.java   /admin/games 游戏增删改查
 │   ├── GameApiController.java     /api/v1/games、/filters、/home、/community
 │   ├── MusicApiController.java    /api/v1/music/tracks
 │   ├── PageExceptionHandler.java  页面 404 / 500
@@ -213,21 +247,24 @@ src/main/java/com/example/demo/
 │   ├── GameService.java           搜索、分页、详情、相似推荐
 │   ├── CatalogService.java        首页、片单、筛选项
 │   ├── MusicService.java          播放列表与授权数据
-│   ├── UserService.java           注册、密码哈希、Spring Security 用户加载
+│   ├── UserService.java           注册、密码哈希、角色与 Spring Security 用户加载
 │   ├── RatingService.java         玩家评分与均值
-│   └── CommentService.java        玩家评论与评论归属校验
+│   ├── CommentService.java        玩家评论、评论归属校验与后台删除
+│   └── AdminGameService.java      管理后台游戏增删改查与关联装配
 ├── mapper/                        Mapper 层：MyBatis 接口，SQL 在 resources/mapper/*.xml
 │   ├── GameMapper.java
 │   ├── CatalogMapper.java
 │   ├── MusicMapper.java
 │   ├── UserMapper.java
 │   ├── RatingMapper.java
-│   └── CommentMapper.java
+│   ├── CommentMapper.java
+│   └── AdminGameMapper.java       后台游戏、关联数据和评分写入
 ├── model/                         数据库行 / 查询条件（Game、Genre、Score、GameFilter、AppUser…）
-├── dto/                           页面 / API 的出参对象（GameView、RatingSummary、CommentView…）
+├── dto/                           页面 / API 的出参对象（GameView、RatingSummary、CommentView、AdminGameForm…）
 ├── config/WebConfig.java          图片、字体与音频缓存策略
 ├── config/SecurityConfig.java     Spring Security 登录、权限与 CSRF 配置
-├── config/CurrentUserAdvice.java  给页面注入登录用户名和登录后返回地址
+├── config/AdminBootstrap.java     创建默认管理员（可用 ADMIN_USERNAME / ADMIN_PASSWORD 覆盖）
+├── config/CurrentUserAdvice.java  给页面注入当前用户、isAdmin 和登录后返回地址
 ├── util/RedirectUtils.java        站内跳转安全校验
 └── exception/                     GameNotFoundException
 
@@ -235,10 +272,11 @@ src/main/resources/
 ├── mapper/GameMapper.xml          动态筛选、白名单排序、分页、批量关联查询
 ├── mapper/CatalogMapper.xml       聚合统计、筛选选项、片单
 ├── mapper/MusicMapper.xml         启用中的电台曲目
-├── mapper/UserMapper.xml          注册用户查询与新增
+├── mapper/UserMapper.xml          注册用户查询、角色与启用状态更新
 ├── mapper/RatingMapper.xml        玩家评分查询、汇总与 upsert
-├── mapper/CommentMapper.xml       玩家评论查询、新增与归属删除
-├── templates/                     Thymeleaf 页面与可复用片段（含 login.html、register.html）
+├── mapper/CommentMapper.xml       玩家评论查询、归属删除与后台删除
+├── mapper/AdminGameMapper.xml     后台游戏主表、关系和评分的写入 SQL
+├── templates/                     Thymeleaf 页面与可复用片段（含 login.html、register.html、admin/）
 ├── static/css/frame.css           全站设计系统（含响应式）
 ├── static/js/frame.js             SPA 式异步导航、History、预取、移动导航、表单
 ├── static/js/player.js            常驻播放器、队列、版权、Media Session
@@ -286,7 +324,7 @@ scripts/init-database.ps1          一键初始化 / 更新数据库
 | `game_score` | 多来源评分 | **每个来源一行**：`source_code` = `METACRITIC` / `IGN`，带 `score`、`scale`、`review_count`、`platform_label`、`source_url`、`score_date` |
 | `editorial_collection` + `collection_game` | 编辑主题片单 | 与游戏多对多；`note` 是编辑写给这部作品的推荐语 |
 | `music_track` | FRAME RADIO 曲目与版权 | 站内音频 / 封面路径、时长、BPM、调性、乐器、`source_url`、`license_code`、`license_url`、`attribution` |
-| `app_user` | 注册用户 | 用户名唯一；只保存 BCrypt 密码哈希、启用状态和时间 |
+| `app_user` | 注册用户与管理员 | 用户名唯一；保存 BCrypt 密码哈希、`USER` / `ADMIN` 角色、启用状态和时间 |
 | `user_rating` | 玩家评分 | 与 `game`、`app_user` 多对多；`UNIQUE(user_id, game_id)`，每用户每游戏一条 1–10 分评分 |
 | `user_comment` | 玩家评论 | 与 `game`、`app_user` 多对多；保存正文和时间，删除时校验用户归属 |
 
@@ -393,10 +431,10 @@ curl "http://localhost:8080/api/v1/music/tracks"
 
 ## 下一阶段怎么接着做
 
-账号、玩家评分与评论已经落地。下一步建议优先补齐“内容生产”和“运营”能力：
+账号、玩家评分、评论和管理员后台已经落地。下一步建议优先补齐“内容生产”和“运营”能力：
 
 ```text
-后台管理              游戏、评分、片单、音乐、用户和评论的 CRUD
+管理员扩展            片单、音乐、评分来源的完整管理
 文章                  作者、标题、slug、封面、摘要、Markdown 正文、状态、发布时间
 article_game          文章提到的游戏：article_id, game_id, display_order, note
 内容审核              评论审核状态、举报、屏蔽词、管理员处理记录
@@ -420,12 +458,13 @@ WHERE ag.article_id = ? ORDER BY ag.display_order;
 - 登录失败限流、验证码和密码找回
 - 对外的只读社区 API 认证与速率限制
 
-当前仍未实现：文章编辑器、文章页、后台管理、评论审核、收藏和通知。玩家评分、评论和账号系统已从“路线图”变为可用功能。
+当前仍未实现：文章编辑器、文章页、片单与音乐后台、评论回复与举报、收藏和通知。管理员已经可以管理游戏、用户和评论，但还没有完整的审核队列、操作日志和批量导入。
 
 ## 验证记录
 
-- `mvn test`：26 个测试全部通过（18 个单元测试 + 8 个连接真实 `gameatlas` 的集成测试）。新增 15 个单元测试和 1 个社区写入集成测试，覆盖用户注册、评分、评论、站内跳转校验；集成测试需要 MySQL 已初始化。
+- `mvn test`：34 个测试全部通过（26 个单元测试 + 8 个连接真实 `gameatlas` 的集成测试）。管理员相关单元测试覆盖管理员权限、禁止修改自己角色、禁止降级最后一个管理员、禁止禁用自己，以及游戏表单的 slug、类型、评分和强调色校验；集成测试需要 MySQL 已初始化。
 - 本地端到端回归（MySQL 8.0.45 + 打包 jar）：注册 → 登录并返回原页面 → 首次评分 → 修改评分 → 发表评论 → 社区 API → 删除自己的评论 → 退出登录；同时验证了跨用户删除被拒绝、缺失 CSRF token 返回 403、评论 HTML 转义。
+- 管理员端到端回归：管理员登录 → 新增游戏（含类型、平台、标签、开发商、发行商、主创和 MC / IGN 评分）→ 公开详情页出现 → 编辑标题和评分 → 修改用户角色 → 禁用 / 启用用户 → 普通用户访问 `/admin` 得到 403 → 管理员删除任意评论 → 删除游戏并验证公开页面 404。
 - 本轮浏览器专项验收（Edge / Chromium，桌面 1440×1000 与手机 390×844）：112 个断言通过。覆盖播放 / 暂停、自动连播、队列切歌、上一首 / 下一首、进度与静音、完整署名、hover 预取、筛选 / 组合筛选 / 标签移除 / 排序 / 分页 / 搜索 的异步提交、浏览器后退与前进、音乐元素跨页保持同一 DOM 节点且 `currentTime` 持续推进、手机端菜单 / 筛选 / 播放器、无横向溢出与无控制台错误。
 - 无 JavaScript 降级：手机端筛选表单仍可提交，播放器按设计隐藏；`prefers-reduced-motion` 下关闭 View Transition 与装饰动画。
 - 响应式 / 无 JS 专项：88 个断言通过，覆盖 320 / 360 / 390 / 768 / 1024 / 1280 六档宽度；首页、游戏库、详情页无横向溢出，浮标与播放队列均不越出视口；禁用 JS 时手机端导航与筛选表单仍可用。
@@ -440,7 +479,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\init-database.ps1
 # 已有数据库只补新表，不重跑种子数据
 powershell -ExecutionPolicy Bypass -File .\scripts\init-database.ps1 -SchemaOnly
 
-# 跑测试（7 个集成测试需要已初始化的 MySQL）
+# 跑测试（8 个集成测试需要已初始化的 MySQL）
 mvn test
 
 # 开发模式启动

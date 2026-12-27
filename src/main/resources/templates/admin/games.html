@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${pageDescription})}">
+    <title>游戏管理｜FRAME 帧评</title>
+</head>
+<body class="page-admin">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header th:replace="~{fragments/layout :: siteHeader(${activeNav})}"></header>
+
+<main id="main" class="admin-main">
+    <div class="container">
+        <header class="admin-heading">
+            <div>
+                <p class="kicker"><span>ADMIN</span> GAME LIBRARY</p>
+                <h1>游戏管理<span>。</span></h1>
+                <p>维护游戏档案、评分与关联资料。</p>
+            </div>
+            <a class="btn btn--primary" th:href="@{/admin/games/new}">新增游戏</a>
+        </header>
+        <nav th:replace="~{fragments/admin-nav :: adminNav}"></nav>
+
+        <p class="admin-message" role="status" th:if="${message != null}" th:text="${message}">游戏已更新</p>
+        <p class="admin-message is-error" role="alert" th:if="${error != null}" th:text="${error}">操作失败</p>
+
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>游戏</th>
+                    <th>slug</th>
+                    <th>发售年</th>
+                    <th>热度</th>
+                    <th>焦点</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="game : ${games}">
+                    <td th:text="${game.id}">1</td>
+                    <td>
+                        <a th:href="@{/games/{slug}(slug=${game.slug})}" th:text="${game.titleZh}">艾尔登法环</a>
+                        <small th:text="${game.title}">ELDEN RING</small>
+                    </td>
+                    <td><code th:text="${game.slug}">elden-ring</code></td>
+                    <td th:text="${game.releaseYear}">2022</td>
+                    <td th:text="${game.popularity}">98</td>
+                    <td>
+                        <span class="role-badge" th:if="${game.featured}">焦点</span>
+                        <span th:unless="${game.featured}">—</span>
+                    </td>
+                    <td class="admin-actions">
+                        <a class="btn btn--outline btn--small" th:href="@{/admin/games/{id}/edit(id=${game.id})}">编辑</a>
+                        <form th:action="@{/admin/games/{id}/delete(id=${game.id})}" method="post"
+                              onsubmit="return confirm('确定删除这部游戏吗？它的评分、玩家评分和评论也会一起删除。');">
+                            <button class="btn btn--danger btn--small" type="submit">删除</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${games.isEmpty()}">
+                    <td colspan="7">还没有游戏。</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<aside th:replace="~{fragments/layout :: musicPlayer}"></aside>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

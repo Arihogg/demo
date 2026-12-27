@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle}, ${pageDescription})}">
+    <title>评论管理｜FRAME 帧评</title>
+</head>
+<body class="page-admin">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header th:replace="~{fragments/layout :: siteHeader(${activeNav})}"></header>
+
+<main id="main" class="admin-main">
+    <div class="container">
+        <header class="admin-heading">
+            <div>
+                <p class="kicker"><span>ADMIN</span> COMMUNITY</p>
+                <h1>评论管理<span>。</span></h1>
+                <p>查看玩家评论，删除不符合社区规则的评论。</p>
+            </div>
+        </header>
+        <nav th:replace="~{fragments/admin-nav :: adminNav}"></nav>
+
+        <p class="admin-message" role="status" th:if="${message != null}" th:text="${message}">评论已删除</p>
+
+        <p class="admin-empty" th:if="${comments.isEmpty()}">还没有玩家评论。</p>
+
+        <div class="admin-comment-list" th:if="${!comments.isEmpty()}">
+            <article class="admin-comment-card" th:each="comment : ${comments}">
+                <header>
+                    <strong th:text="${comment.username}">玩家</strong>
+                    <span th:text="${comment.createdAtText}">2026-12-27 17:00</span>
+                    <a th:href="@{/games/{slug}(slug=${comment.gameSlug})}" th:text="${comment.gameTitle}">艾尔登法环</a>
+                </header>
+                <p th:text="${comment.content}">评论内容。</p>
+                <form th:action="@{/admin/comments/{id}/delete(id=${comment.id})}" method="post"
+                      onsubmit="return confirm('确定删除这条评论吗？');">
+                    <button class="btn btn--danger btn--small" type="submit">删除评论</button>
+                </form>
+            </article>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<aside th:replace="~{fragments/layout :: musicPlayer}"></aside>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
