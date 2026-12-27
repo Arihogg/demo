@@ -57,8 +57,8 @@ public class GameService {
         return new PageResult<>(toViews(games), page, size, total, totalPages);
     }
 
-    /** 按 slug 取游戏，不存在时抛出业务异常。 */
-    public Game getGameBySlug(String slug) {
+    /** 详情：主记录 + 关联资料 + 简介分段 + 相似作品。 */
+    public GameDetailView getDetail(String slug) {
         if (slug == null || slug.isBlank()) {
             throw new GameNotFoundException(String.valueOf(slug));
         }
@@ -66,12 +66,6 @@ public class GameService {
         if (game == null) {
             throw new GameNotFoundException(slug);
         }
-        return game;
-    }
-
-    /** 详情：主记录 + 关联资料 + 简介分段 + 相似作品。 */
-    public GameDetailView getDetail(String slug) {
-        Game game = getGameBySlug(slug);
         GameView view = toViews(List.of(game)).get(0);
         GameDetailView detail = new GameDetailView();
         detail.setGame(view);
