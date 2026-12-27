@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>登录 - FRAME</title>
+</head>
+<body>
+
+<h1>用户登录</h1>
+
+<div th:if="${error}" style="color:red;">
+    <p th:text="${error}"></p>
+</div>
+
+<form method="post" action="/login">
+    <div>
+        <label>用户名：</label>
+        <input type="text" name="username"
+               th:value="${username}" required>
+    </div>
+
+    <div>
+        <label>密码：</label>
+        <input type="password" name="password" required>
+    </div>
+
+    <button type="submit">登录</button>
+</form>
+
+<a href="/register">没有账号？去注册</a>
+
+</body>
+</html>
