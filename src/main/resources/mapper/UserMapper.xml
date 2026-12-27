@@ -5,15 +5,51 @@
 
 <mapper namespace="com.example.demo.mapper.UserMapper">
 
+    <sql id="UserColumns">
+        id, username, password_hash, role, enabled, created_at
+    </sql>
+
     <select id="findByUsername" resultType="com.example.demo.model.AppUser">
-        SELECT id, username, password_hash, enabled, created_at
+        SELECT <include refid="UserColumns"/>
         FROM app_user
         WHERE username = #{username}
     </select>
 
+    <select id="findById" resultType="com.example.demo.model.AppUser">
+        SELECT <include refid="UserColumns"/>
+        FROM app_user
+        WHERE id = #{id}
+    </select>
+
+    <select id="findAll" resultType="com.example.demo.model.AppUser">
+        SELECT <include refid="UserColumns"/>
+        FROM app_user
+        ORDER BY id ASC
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM app_user
+    </select>
+
+    <select id="countByRole" resultType="long">
+        SELECT COUNT(*) FROM app_user WHERE role = #{role}
+    </select>
+
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO app_user (username, password_hash, enabled)
-        VALUES (#{username}, #{passwordHash}, 1)
+        INSERT INTO app_user (username, password_hash, role, enabled)
+        VALUES (#{username}, #{passwordHash}, #{role}, 1)
     </insert>
+
+    <update id="updateRole">
+        UPDATE app_user
+        SET role = #{role}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateEnabled">
+        UPDATE app_user
+        SET enabled = #{enabled}
+        WHERE id = #{id}
+    </update>
 
 </mapper>

@@ -209,12 +209,25 @@ CREATE TABLE IF NOT EXISTS app_user (
   id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   username        VARCHAR(40)     NOT NULL COMMENT '登录名，站点内唯一',
   password_hash   VARCHAR(100)    NOT NULL COMMENT 'BCrypt 密码哈希，禁止保存明文',
+  role            VARCHAR(20)     NOT NULL DEFAULT 'USER' COMMENT 'USER=普通用户，ADMIN=管理员',
   enabled         TINYINT(1)      NOT NULL DEFAULT 1 COMMENT '账号是否可用',
   created_at      TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at      TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uk_app_user_username (username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='站点注册用户';
+
+-- 兼容旧数据库：如果 app_user 已经存在但缺少 role 列，则补上。
+SET @app_user_role_exists := (
+  SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'app_user' AND COLUMN_NAME = 'role'
+);
+SET @app_user_role_sql := IF(@app_user_role_exists = 0,
+  'ALTER TABLE app_user ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT ''USER'' COMMENT ''USER=普通用户，ADMIN=管理员'' AFTER password_hash',
+  'SELECT 1');
+PREPARE app_user_role_stmt FROM @app_user_role_sql;
+EXECUTE app_user_role_stmt;
+DEALLOCATE PREPARE app_user_role_stmt;
 
 CREATE TABLE IF NOT EXISTS user_rating (
   id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
