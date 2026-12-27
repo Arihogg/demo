@@ -4,12 +4,18 @@ import com.example.demo.dto.ActiveFilterView;
 import com.example.demo.dto.CatalogFilterOptions;
 import com.example.demo.dto.CatalogPageView;
 import com.example.demo.dto.FilterOption;
+import com.example.demo.dto.GameCommunityView;
 import com.example.demo.dto.GameDetailView;
+import com.example.demo.dto.RatingSummary;
 import com.example.demo.model.Game;
 import com.example.demo.model.GameFilter;
 import com.example.demo.model.Genre;
 import com.example.demo.service.CatalogService;
+import com.example.demo.service.CommentService;
 import com.example.demo.service.GameService;
+import com.example.demo.service.RatingService;
+import com.example.demo.service.UserService;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,10 +40,20 @@ import java.util.Map;
 public class PageController {
     private final GameService gameService;
     private final CatalogService catalogService;
+    private final RatingService ratingService;
+    private final CommentService commentService;
+    private final UserService userService;
 
-    public PageController(GameService gameService, CatalogService catalogService) {
+    public PageController(GameService gameService,
+                          CatalogService catalogService,
+                          RatingService ratingService,
+                          CommentService commentService,
+                          UserService userService) {
         this.gameService = gameService;
         this.catalogService = catalogService;
+        this.ratingService = ratingService;
+        this.commentService = commentService;
+        this.userService = userService;
     }
 
     @GetMapping("/")
@@ -71,10 +87,20 @@ public class PageController {
     }
 
     @GetMapping("/games/{slug}")
-    public String gameDetail(@PathVariable String slug, Model model) {
+    public String gameDetail(@PathVariable String slug, Authentication authentication, Model model) {
         GameDetailView detail = gameService.getDetail(slug);
         Game game = detail.getGame().getGame();
+
+        Long userId = userService.currentUserId(authentication);
+        RatingSummary summary = ratingService.getSummary(game.getId());
+        GameCommunityView community = new GameCommunityView();
+        community.setAverageRating(summary.getAverageRating());
+        community.setRatingCount(summary.getRatingCount());
+        community.setMyRating(ratingService.getUserScore(game.getId(), userId));
+        community.setComments(commentService.getComments(game.getId()));
+
         model.addAttribute("detail", detail);
+        model.addAttribute("community", community);
         model.addAttribute("activeNav", "games");
         model.addAttribute("pageTitle", game.getTitleZh() + "｜FRAME 帧评");
         model.addAttribute("pageDescription", game.getSummary());

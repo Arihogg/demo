@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.mapper.RatingMapper">
+
+    <select id="findScore" resultType="java.lang.Integer">
+        SELECT score
+        FROM user_rating
+        WHERE game_id = #{gameId} AND user_id = #{userId}
+    </select>
+
+    <select id="findSummary" resultType="com.example.demo.dto.RatingSummary">
+        SELECT COALESCE(ROUND(AVG(score), 1), 0) AS average_rating,
+               COUNT(*) AS rating_count
+        FROM user_rating
+        WHERE game_id = #{gameId}
+    </select>
+
+    <insert id="upsert">
+        INSERT INTO user_rating (game_id, user_id, score)
+        VALUES (#{gameId}, #{userId}, #{score})
+        ON DUPLICATE KEY UPDATE score = VALUES(score), updated_at = CURRENT_TIMESTAMP
+    </insert>
+
+</mapper>

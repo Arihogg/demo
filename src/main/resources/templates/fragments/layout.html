@@ -60,6 +60,14 @@
                     <svg class="icon" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-search}"></use></svg>
                 </button>
             </form>
+            <div class="header-auth">
+                <a th:if="${currentUsername == null}" class="header-auth-link"
+                   th:href="@{/login(redirect=${loginRedirect})}">登录</a>
+                <form th:if="${currentUsername != null}" th:action="@{/logout}" method="post" class="header-auth-form">
+                    <span class="header-username" th:text="${currentUsername}">用户</span>
+                    <button type="submit" class="header-auth-link">退出</button>
+                </form>
+            </div>
             <button type="button" class="menu-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="打开导航菜单">
                 <svg class="icon icon-menu" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-menu}"></use></svg>
                 <svg class="icon icon-close" aria-hidden="true"><use th:href="@{/images/icons-v2.svg#i-close}"></use></svg>
