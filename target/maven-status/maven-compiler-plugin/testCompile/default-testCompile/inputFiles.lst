@@ -1,2 +1,8 @@
-D:\Arihogg\java_web\demo\src\test\java\com\example\demo\FrameApplicationTests.java
-D:\Arihogg\java_web\demo\src\test\java\com\example\demo\model\GameFilterTest.java
+C:\Users\王战辉\IdeaProjects\demo\src\test\java\com\example\demo\FrameApplicationTests.java
+C:\Users\王战辉\IdeaProjects\demo\src\test\java\com\example\demo\model\GameFilterTest.java
+C:\Users\王战辉\IdeaProjects\demo\src\test\java\com\example\demo\service\AdminGameServiceTest.java
+C:\Users\王战辉\IdeaProjects\demo\src\test\java\com\example\demo\service\CommentServiceTest.java
+C:\Users\王战辉\IdeaProjects\demo\src\test\java\com\example\demo\service\RatingServiceTest.java
+C:\Users\王战辉\IdeaProjects\demo\src\test\java\com\example\demo\service\UserServiceTest.java
+C:\Users\王战辉\IdeaProjects\demo\src\test\java\com\example\demo\SocialFeaturesIntegrationTests.java
+C:\Users\王战辉\IdeaProjects\demo\src\test\java\com\example\demo\util\RedirectUtilsTest.java

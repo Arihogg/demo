@@ -2,6 +2,7 @@ package com.example.demo.controller;
 
 import com.example.demo.dto.ApiResponse;
 import com.example.demo.dto.CatalogFilterOptions;
+import com.example.demo.dto.CommentView;
 import com.example.demo.dto.GameCommunityView;
 import com.example.demo.dto.GameDetailView;
 import com.example.demo.dto.GameView;
@@ -14,6 +15,8 @@ import com.example.demo.service.CatalogService;
 import com.example.demo.service.CommentService;
 import com.example.demo.service.GameService;
 import com.example.demo.service.RatingService;
+import com.example.demo.service.UserService;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -34,15 +37,18 @@ public class GameApiController {
     private final CatalogService catalogService;
     private final RatingService ratingService;
     private final CommentService commentService;
+    private final UserService userService;
 
     public GameApiController(GameService gameService,
                              CatalogService catalogService,
                              RatingService ratingService,
-                             CommentService commentService) {
+                             CommentService commentService,
+                             UserService userService) {
         this.gameService = gameService;
         this.catalogService = catalogService;
         this.ratingService = ratingService;
         this.commentService = commentService;
+        this.userService = userService;
     }
 
     @GetMapping("/games")
@@ -56,13 +62,23 @@ public class GameApiController {
     }
 
     @GetMapping("/games/{slug}/community")
-    public ApiResponse<GameCommunityView> community(@PathVariable String slug) {
+    public ApiResponse<GameCommunityView> community(@PathVariable String slug,
+                                                    @RequestParam(defaultValue = "1") int commentPage,
+                                                    @RequestParam(required = false) Long replyThread,
+                                                    @RequestParam(defaultValue = "1") int replyPage,
+                                                    @RequestParam(defaultValue = CommentService.SORT_HOT) String commentSort,
+                                                    Authentication authentication) {
         Game game = gameService.getGameBySlug(slug);
+        Long userId = userService.currentUserId(authentication);
         RatingSummary summary = ratingService.getSummary(game.getId());
+        PageResult<CommentView> comments = commentService.getCommentPage(
+                game.getId(), userId, commentPage, replyThread, replyPage, commentSort);
         GameCommunityView view = new GameCommunityView();
         view.setAverageRating(summary.getAverageRating());
         view.setRatingCount(summary.getRatingCount());
-        view.setComments(commentService.getComments(game.getId()));
+        view.setMyRating(ratingService.getUserScore(game.getId(), userId));
+        view.applyCommentPage(comments);
+        view.setCommentSort(commentSort);
         return ApiResponse.ok(view);
     }
 

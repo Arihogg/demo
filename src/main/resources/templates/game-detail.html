@@ -270,7 +270,11 @@
                                 <p class="community-kicker">COMMENTS</p>
                                 <h3 id="comments-title">玩家评论</h3>
                             </div>
-                            <span class="comments-count" th:text="|${community.comments.size()} 条|">0 条</span>
+                            <div class="comments-head-actions">
+                                <a class="comment-sort" th:href="@{/games/{slug}(slug=${game.slug},commentPage=1,commentSort=${community.nextCommentSort})} + '#comments'"
+                                   th:text="${community.commentSortLabel}">按热度排序</a>
+                                <span class="comments-count" th:text="|${community.commentCount} 条|">0 条</span>
+                            </div>
                         </div>
 
                         <p class="community-message" role="status" th:if="${commentMessage != null}"
@@ -278,6 +282,7 @@
 
                         <form class="comment-form" th:if="${currentUsername != null}"
                               th:action="@{/games/{slug}/comments(slug=${game.slug})}" method="post">
+                            <input type="hidden" name="commentSort" th:value="${community.commentSort}">
                             <label class="sr-only" for="comment-content">评论内容</label>
                             <textarea id="comment-content" name="content" rows="4" maxlength="1000"
                                       placeholder="写下你的游戏体验，或对这部作品的一句话……" required></textarea>
@@ -297,20 +302,165 @@
                         </p>
 
                         <div class="comment-list" th:if="${!community.comments.isEmpty()}">
-                            <article class="comment-card" th:each="comment : ${community.comments}">
+                            <article class="comment-card" th:each="comment : ${community.comments}"
+                                     th:id="|comment-${comment.id}|">
                                 <header class="comment-meta">
                                     <strong th:text="${comment.username}">玩家</strong>
                                     <time th:text="${comment.createdAtText}">2026-12-27 16:00</time>
+                                    <span class="comment-author-rating"
+                                          th:text="${comment.authorRating == null ? '暂未评分' : '评分 ' + comment.authorRating + ' 分'}">暂未评分</span>
                                 </header>
                                 <p class="comment-content" th:text="${comment.content}">一条玩家评论。</p>
-                                <form class="comment-delete"
-                                      th:if="${currentUsername != null and currentUsername == comment.username}"
-                                      th:action="@{/games/{slug}/comments/{commentId}/delete(slug=${game.slug}, commentId=${comment.id})}"
-                                      method="post">
-                                    <button type="submit">删除</button>
-                                </form>
+
+                                <div class="comment-actions">
+                                    <form class="comment-like" th:if="${currentUsername != null}"
+                                          th:action="@{/games/{slug}/comments/{commentId}/like(slug=${game.slug},commentId=${comment.id})}"
+                                          th:data-self-like="${currentUsername == comment.username}" method="post">
+                                        <input type="hidden" name="commentPage" th:value="${community.commentPage}">
+                                        <input type="hidden" name="replyThread" th:value="${comment.id}">
+                                        <input type="hidden" name="replyPage" th:value="${comment.replyPage}">
+                                        <input type="hidden" name="threadExpanded" th:value="${comment.expanded}">
+                                        <input type="hidden" name="commentSort" th:value="${community.commentSort}">
+                                        <button type="submit" th:classappend="${comment.likedByCurrentUser} ? ' is-liked'"
+                                                th:aria-pressed="${comment.likedByCurrentUser}">
+                                            <span th:text="${comment.likedByCurrentUser ? '已点赞' : '点赞'}">点赞</span>
+                                            <span class="comment-like-count" th:text="${comment.likeCount}">0</span>
+                                        </button>
+                                    </form>
+                                    <a class="comment-like comment-like--login" th:if="${currentUsername == null}"
+                                       th:href="@{/login(redirect=${loginRedirect + '#comments'})}">
+                                        点赞 <span class="comment-like-count" th:text="${comment.likeCount}">0</span>
+                                    </a>
+                                    <details class="reply-composer" th:if="${currentUsername != null}">
+                                        <summary>回复</summary>
+                                        <form class="reply-form"
+                                              th:action="@{/games/{slug}/comments/{commentId}/reply(slug=${game.slug},commentId=${comment.id})}"
+                                              method="post">
+                                            <input type="hidden" name="commentPage" th:value="${community.commentPage}">
+                                            <input type="hidden" name="replyThread" th:value="${comment.id}">
+                                            <input type="hidden" name="replyPage" th:value="${comment.expanded ? comment.replyPage : 1}">
+                                            <input type="hidden" name="commentSort" th:value="${community.commentSort}">
+                                            <label class="sr-only" th:for="|reply-content-${comment.id}|"
+                                                   th:text="|回复 ${comment.username}|">回复玩家</label>
+                                            <textarea th:id="|reply-content-${comment.id}|" name="content" rows="3"
+                                                      maxlength="1000" placeholder="写下你的回复……" required></textarea>
+                                            <button class="btn btn--primary" type="submit">发表回复</button>
+                                        </form>
+                                    </details>
+                                    <form class="comment-delete"
+                                          th:if="${currentUsername != null and currentUsername == comment.username}"
+                                          th:action="@{/games/{slug}/comments/{commentId}/delete(slug=${game.slug},commentId=${comment.id})}"
+                                          method="post" onsubmit="return confirm('删除后，该评论下的回复也会一并删除。确定继续吗？');">
+                                        <input type="hidden" name="commentPage" th:value="${community.commentPage}">
+                                        <input type="hidden" name="replyThread" th:value="${comment.id}">
+                                        <input type="hidden" name="replyPage" th:value="${comment.expanded ? comment.replyPage : 1}">
+                                        <input type="hidden" name="commentSort" th:value="${community.commentSort}">
+                                        <button type="submit">删除</button>
+                                    </form>
+                                </div>
+
+                                <div class="reply-thread" th:if="${comment.replyCount > 0}">
+                                    <div class="reply-list">
+                                        <article class="reply-card" th:each="reply : ${comment.replies}">
+                                            <header class="comment-meta">
+                                                <strong th:text="${reply.username}">玩家</strong>
+                                                <time th:text="${reply.createdAtText}">2026-12-27 16:01</time>
+                                            </header>
+                                            <p class="comment-content">
+                                                <span class="reply-target" th:if="${reply.replyToUsername != null}">回复 <strong th:text="|@${reply.replyToUsername}|">@玩家</strong></span>
+                                                <span th:text="${reply.content}">回复内容。</span>
+                                            </p>
+                                            <div class="comment-actions">
+                                                <form class="comment-like" th:if="${currentUsername != null}"
+                                                      th:action="@{/games/{slug}/comments/{commentId}/like(slug=${game.slug},commentId=${reply.id})}"
+                                                      th:data-self-like="${currentUsername == reply.username}" method="post">
+                                                    <input type="hidden" name="commentPage" th:value="${community.commentPage}">
+                                                    <input type="hidden" name="replyThread" th:value="${comment.id}">
+                                                    <input type="hidden" name="replyPage" th:value="${comment.replyPage}">
+                                                    <input type="hidden" name="threadExpanded" th:value="${comment.expanded}">
+                                                    <input type="hidden" name="commentSort" th:value="${community.commentSort}">
+                                                    <button type="submit" th:classappend="${reply.likedByCurrentUser} ? ' is-liked'"
+                                                            th:aria-pressed="${reply.likedByCurrentUser}">
+                                                        <span th:text="${reply.likedByCurrentUser ? '已点赞' : '点赞'}">点赞</span>
+                                                        <span class="comment-like-count" th:text="${reply.likeCount}">0</span>
+                                                    </button>
+                                                </form>
+                                                <a class="comment-like comment-like--login" th:if="${currentUsername == null}"
+                                                   th:href="@{/login(redirect=${loginRedirect + '#comments'})}">
+                                                    点赞 <span class="comment-like-count" th:text="${reply.likeCount}">0</span>
+                                                </a>
+                                                <details class="reply-composer" th:if="${currentUsername != null}">
+                                                    <summary>回复</summary>
+                                                    <form class="reply-form"
+                                                          th:action="@{/games/{slug}/comments/{commentId}/reply(slug=${game.slug},commentId=${reply.id})}"
+                                                          method="post">
+                                                        <input type="hidden" name="commentPage" th:value="${community.commentPage}">
+                                                        <input type="hidden" name="replyThread" th:value="${comment.id}">
+                                                        <input type="hidden" name="replyPage" th:value="${comment.replyPage}">
+                                                        <input type="hidden" name="commentSort" th:value="${community.commentSort}">
+                                                        <label class="sr-only" th:for="|reply-content-${reply.id}|"
+                                                               th:text="|回复 ${reply.username}|">回复玩家</label>
+                                                        <textarea th:id="|reply-content-${reply.id}|" name="content" rows="3"
+                                                                  maxlength="1000" th:placeholder="|回复 @${reply.username}……|" required></textarea>
+                                                        <button class="btn btn--primary" type="submit">发表回复</button>
+                                                    </form>
+                                                </details>
+                                                <form class="comment-delete"
+                                                      th:if="${currentUsername != null and currentUsername == reply.username}"
+                                                      th:action="@{/games/{slug}/comments/{commentId}/delete(slug=${game.slug},commentId=${reply.id})}"
+                                                      method="post" onsubmit="return confirm('确定删除这条回复吗？');">
+                                                    <input type="hidden" name="commentPage" th:value="${community.commentPage}">
+                                                    <input type="hidden" name="replyThread" th:value="${comment.id}">
+                                                    <input type="hidden" name="replyPage" th:value="${comment.replyPage}">
+                                                    <input type="hidden" name="commentSort" th:value="${community.commentSort}">
+                                                    <button type="submit">删除</button>
+                                                </form>
+                                            </div>
+                                        </article>
+                                    </div>
+
+                                    <a class="reply-expand" th:if="${comment.hasMoreReplies}"
+                                       th:href="@{/games/{slug}(slug=${game.slug},commentPage=${community.commentPage},replyThread=${comment.id},replyPage=1,commentSort=${community.commentSort})} + ${'#comment-' + comment.id}"
+                                       th:text="|共 ${comment.replyCount} 条回复，点击查看|">共 4 条回复，点击查看</a>
+                                    <div class="reply-thread-status" th:if="${comment.expanded}">
+                                        <span th:text="|共 ${comment.replyCount} 条回复 · 第 ${comment.replyPage} / ${comment.replyTotalPages} 页|">共 4 条回复</span>
+                                        <a th:href="@{/games/{slug}(slug=${game.slug},commentPage=${community.commentPage},commentSort=${community.commentSort})} + ${'#comment-' + comment.id}">收起</a>
+                                    </div>
+
+                                    <nav class="reply-pagination" th:if="${comment.expanded and comment.replyTotalPages > 1}"
+                                         aria-label="回复分页">
+                                        <a class="page-btn page-btn--nav" th:classappend="${!comment.hasPreviousReplies} ? ' is-disabled'"
+                                           th:href="@{/games/{slug}(slug=${game.slug},commentPage=${community.commentPage},replyThread=${comment.id},replyPage=${comment.hasPreviousReplies ? comment.replyPage - 1 : 1},commentSort=${community.commentSort})} + ${'#comment-' + comment.id}"
+                                           th:aria-disabled="${!comment.hasPreviousReplies} ? 'true' : null">上一页</a>
+                                        <div class="page-numbers">
+                                            <a class="page-btn" th:each="i : ${#numbers.sequence(comment.replyPageStart, comment.replyPageEnd)}"
+                                               th:classappend="${i == comment.replyPage} ? ' is-active'"
+                                               th:href="@{/games/{slug}(slug=${game.slug},commentPage=${community.commentPage},replyThread=${comment.id},replyPage=${i},commentSort=${community.commentSort})} + ${'#comment-' + comment.id}"
+                                               th:text="${i}" th:aria-current="${i == comment.replyPage} ? 'page' : null">1</a>
+                                        </div>
+                                        <a class="page-btn page-btn--nav" th:classappend="${!comment.hasNextReplies} ? ' is-disabled'"
+                                           th:href="@{/games/{slug}(slug=${game.slug},commentPage=${community.commentPage},replyThread=${comment.id},replyPage=${comment.hasNextReplies ? comment.replyPage + 1 : comment.replyTotalPages},commentSort=${community.commentSort})} + ${'#comment-' + comment.id}"
+                                           th:aria-disabled="${!comment.hasNextReplies} ? 'true' : null">下一页</a>
+                                    </nav>
+                                </div>
                             </article>
                         </div>
+
+                        <nav class="pagination comment-pagination" th:if="${community.commentTotalPages > 1}"
+                             aria-label="评论分页">
+                            <a class="page-btn page-btn--nav" th:classappend="${!community.hasPreviousComments} ? ' is-disabled'"
+                               th:href="@{/games/{slug}(slug=${game.slug},commentPage=${community.hasPreviousComments ? community.commentPage - 1 : 1},commentSort=${community.commentSort})} + '#comments'"
+                               th:aria-disabled="${!community.hasPreviousComments} ? 'true' : null">上一页</a>
+                            <div class="page-numbers">
+                                <a class="page-btn" th:each="i : ${#numbers.sequence(community.commentPageStart, community.commentPageEnd)}"
+                                   th:classappend="${i == community.commentPage} ? ' is-active'"
+                                   th:href="@{/games/{slug}(slug=${game.slug},commentPage=${i},commentSort=${community.commentSort})} + '#comments'"
+                                   th:text="${i}" th:aria-current="${i == community.commentPage} ? 'page' : null">1</a>
+                            </div>
+                            <a class="page-btn page-btn--nav" th:classappend="${!community.hasNextComments} ? ' is-disabled'"
+                               th:href="@{/games/{slug}(slug=${game.slug},commentPage=${community.hasNextComments ? community.commentPage + 1 : community.commentTotalPages},commentSort=${community.commentSort})} + '#comments'"
+                               th:aria-disabled="${!community.hasNextComments} ? 'true' : null">下一页</a>
+                        </nav>
                     </section>
                 </div>
             </section>

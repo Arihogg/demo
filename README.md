@@ -38,10 +38,11 @@ FRAME 是一座为游戏建立的编辑档案。它把 **Metacritic** 与 **IGN*
 ### 账号、玩家评分与评论（本轮新增）
 
 - **注册 / 登录 / 退出**：Spring Security 表单登录，密码使用 BCrypt 哈希；登录后页头显示用户名和退出按钮，退出使用带 CSRF 的 POST。
-- **玩家评分**：登录用户在详情页为游戏提交 1–10 分；每个账号每部游戏只保留一条评分，重复提交会覆盖。详情页展示平均分、评分人数和当前用户自己的评分。
-- **玩家评论**：登录用户可以发表最多 1000 字的评论；评论按时间倒序展示，作者只能删除自己的评论。
+- **玩家评分**：登录用户在详情页为游戏提交 1–10 分；每个账号每部游戏只保留一条评分，重复提交会覆盖。详情页展示平均分、评分人数和当前用户自己的评分。一级评论在时间右侧显示作者对本游戏的评分，没有评分则显示“暂未评分”；回复不显示评分。
+- **玩家评论与楼中楼**：登录用户可以发表最多 1000 字的评论，也可以回复一级评论或其中任意一条回复。一级评论每页 10 条，默认按自身点赞数与发布时间进行热度排序，也可切换为最新优先；每个楼层折叠时展示前 3 条回复，展开后按时间正序、每页 10 条。回复某条回复时显示“回复 @用户”，但仍归属于同一个楼层；作者只能删除自己的评论，删除一级评论会同时删除该楼层的回复。
+- **评论点赞**：一级评论和回复都可以点赞，再次点击取消；每个用户对每条评论最多保留一条点赞记录。不能给自己的评论点赞，页面会提示“不能给自己点赞”。回复点赞不会计入一级评论，也不影响一级评论排序。
 - **安全边界**：资料浏览、音乐和原有只读 API 保持匿名可访问；所有 `POST /games/**` 与 `POST /api/**` 需要登录，CSRF 默认开启。REST API 只新增了社区只读接口，没有开放 JSON 写接口。
-- **社区数据独立**：玩家评分保存在 `user_rating`，评论保存在 `user_comment`，不写进媒体评分表 `game_score`，不混淆数据口径。
+- **社区数据独立**：玩家评分保存在 `user_rating`，评论保存在 `user_comment`，点赞保存在 `comment_like`，不写进媒体评分表 `game_score`，不混淆数据口径。
 
 ### 管理员后台（本轮新增）
 
@@ -75,7 +76,7 @@ FRAME 是一座为游戏建立的编辑档案。它把 **Metacritic** 与 **IGN*
   - 三段编辑简介、标签、主创身份、开发商、发行商、平台
   - 点击标签 / 厂商 / 主创 / 类型都能回到已筛选的游戏库
   - 玩家评分面板：平均分、评分人数、我的评分与评分提交表单
-  - 玩家评论区：发表评论、评论列表、删除自己的评论
+  - 玩家评论区：一级评论分页、回复与回复分页、展开 / 收起楼层、删除自己的评论
   - 相似游戏推荐：先看共享类型数量，再看共享标签与热度
 - **登录 `/login`、注册 `/register`**：注册后回到登录页；登录后回到原来浏览的页面，支持安全站内跳转校验
 - **管理后台 `/admin`**
@@ -97,7 +98,7 @@ FRAME 是一座为游戏建立的编辑档案。它把 **Metacritic** 与 **IGN*
 - 音频 / 封面也站内缓存，音频通过 Spring 静态资源处理器支持 `Range` 请求（`206 Partial Content`）
 - Spring Security 负责会话认证、BCrypt 密码哈希、表单登录、角色权限与 CSRF 防护
 - `ROLE_USER` / `ROLE_ADMIN` 角色体系；管理后台与普通用户操作隔离
-- `GameFilter`、分页钳制、组合筛选、评分排序、详情装配、电台曲目与授权字段、用户注册、评分、评论、管理员角色与游戏校验等 34 个 JUnit 测试（其中 8 个集成测试依赖已初始化的 MySQL）
+- `GameFilter`、分页钳制、组合筛选、评分排序、详情装配、电台曲目与授权字段、用户注册、评分、评论、回复、点赞与评论排序、管理员角色与游戏校验等 46 个 JUnit 测试（其中 9 个集成测试依赖已初始化的 MySQL）
 
 ### 基础数据
 
@@ -142,7 +143,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\init-database.ps1
 
 脚本是幂等的：重复执行会更新种子资料，**不会删除你后来自己加进去、且不在种子列表中的游戏**。脚本默认与 `application.properties` 使用相同数据库连接，也可用环境变量覆盖（见下一节）。
 
-如果数据库已经初始化过，只想补充本轮新增的 `app_user`、`user_rating`、`user_comment` 表，并为旧 `app_user` 表补上 `role` 列，可以只执行建表脚本，不重跑种子数据：
+如果数据库已经初始化过，只想补充 `app_user`、`user_rating`、`user_comment`、`comment_like` 表或旧库缺失的回复字段，可以只执行建表脚本，不重跑种子数据：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\init-database.ps1 -SchemaOnly
@@ -347,7 +348,8 @@ scripts/init-database.ps1          一键初始化 / 更新数据库
 | `music_track` | FRAME RADIO 曲目与版权 | 站内音频 / 封面路径、时长、BPM、调性、乐器、`source_url`、`license_code`、`license_url`、`attribution` |
 | `app_user` | 注册用户与管理员 | 用户名唯一；保存 BCrypt 密码哈希、`USER` / `ADMIN` 角色、启用状态和时间 |
 | `user_rating` | 玩家评分 | 与 `game`、`app_user` 多对多；`UNIQUE(user_id, game_id)`，每用户每游戏一条 1–10 分评分 |
-| `user_comment` | 玩家评论 | 与 `game`、`app_user` 多对多；保存正文和时间，删除时校验用户归属 |
+| `user_comment` | 玩家评论与楼中楼回复 | `parent_id` 指向所属一级评论，`reply_to_id` 指向直接回复对象；保存正文和时间，删除时校验用户归属 |
+| `comment_like` | 一级评论与回复的点赞 | 主键 `(comment_id, user_id)` 防止重复点赞；删除评论或用户时级联删除点赞记录 |
 
 为什么把 MC 和 IGN 拆成两张/多行，而不是在 `game` 上直接建 `mc_score`、`ign_score` 两列？
 因为以后接 Steam 好评率、OpenCritic 等媒体来源时，只需要往 `game_score` 加一行，不必改动游戏主表和所有列表 SQL。`GameView.getMc()` / `getIgn()` 只是读取时的便捷方法。玩家评分则独立保存在 `user_rating`，不写进 `game_score`，避免媒体评分与玩家评分混成一个口径。
@@ -402,7 +404,10 @@ curl "http://localhost:8080/api/v1/games?minMc=90&sort=mc_desc"
 curl "http://localhost:8080/api/v1/games/elden-ring"
 curl "http://localhost:8080/api/v1/filters"
 curl "http://localhost:8080/api/v1/music/tracks"
+curl "http://localhost:8080/api/v1/games/elden-ring/community?commentPage=1&commentSort=hot&replyThread=10&replyPage=2"
 ```
+
+`/api/v1/games/{slug}/community` 支持 `commentPage`（一级评论页码，每页 10 条）、`commentSort`（`hot` 默认热度 / `time` 最新）、`replyThread`（要展开的一级评论 ID）和 `replyPage`（该楼层的回复页码，每页 10 条）。`comments` 始终是当前页的一级评论列表；每条一级评论的 `replies` 在未展开时最多 3 条，展开后是对应回复页，`replyCount` 是该楼层的回复总数。评论和回复包含 `likeCount`、`likedByCurrentUser`；一级评论另包含 `authorRating`。
 
 页面筛选栏中的下拉选项、类型计数、年份列表都是 `/api/v1/filters` 的同一份数据结构，以后要换 Vue / React / 小程序前端，可以直接复用这组接口。
 
@@ -416,10 +421,12 @@ curl "http://localhost:8080/api/v1/music/tracks"
 | `POST /login` | Spring Security 表单登录，成功后回到原浏览页面 |
 | `POST /logout` | 退出登录，需携带 CSRF token |
 | `POST /games/{slug}/rating` | 提交 / 更新当前用户对该游戏的 1–10 分评分 |
-| `POST /games/{slug}/comments` | 发表评论，最多 1000 字 |
-| `POST /games/{slug}/comments/{commentId}/delete` | 删除自己的评论 |
+| `POST /games/{slug}/comments` | 发表一级评论，最多 1000 字 |
+| `POST /games/{slug}/comments/{commentId}/reply` | 回复一级评论或楼中楼回复，最多 1000 字 |
+| `POST /games/{slug}/comments/{commentId}/like` | 点赞或取消点赞一级评论 / 回复，不能给自己点赞 |
+| `POST /games/{slug}/comments/{commentId}/delete` | 删除自己的评论或回复 |
 
-匿名用户可浏览资料、调用只读 API；评分和评论必须登录。当前没有 JSON 写入 API，也没有开放给第三方的大规模写入能力。
+匿名用户可浏览资料、调用只读 API；评分、评论和点赞必须登录。当前没有 JSON 写入 API，也没有开放给第三方的大规模写入能力。
 
 ### 异步导航怎么做到“换页不断歌”
 
@@ -472,18 +479,20 @@ WHERE ag.article_id = ? ORDER BY ag.display_order;
 
 社区侧仍可继续扩展：
 
-- 评论回复、点赞、举报与审核队列
+- 评论举报与审核队列
 - 收藏、想玩、已通关等个人游戏状态
 - 用户个人主页和公开评分记录
 - 后台封禁、评论管理、操作日志
 - 登录失败限流、验证码和密码找回
 - 对外的只读社区 API 认证与速率限制
 
-当前仍未实现：文章编辑器、文章页、片单与音乐后台、评论回复与举报、收藏和通知。管理员已经可以管理游戏、用户和评论，但还没有完整的审核队列、操作日志和批量导入。
+当前仍未实现：文章编辑器、文章页、片单与音乐后台、评论举报、收藏和通知。管理员已经可以管理游戏、用户和评论，但还没有完整的审核队列、操作日志和批量导入。
 
 ## 验证记录
 
-- `mvn test`：34 个测试全部通过（26 个单元测试 + 8 个连接真实 `gameatlas` 的集成测试）。管理员相关单元测试覆盖管理员权限、禁止修改自己角色、禁止降级最后一个管理员、禁止禁用自己，以及游戏表单的 slug、类型、评分和强调色校验；集成测试需要 MySQL 已初始化。
+- 评论点赞、排序与评分显示（2026-12-28）：`comment_like` 已在本机 MySQL 创建；46 个 JUnit 全部通过（37 个单元测试 + 9 个真实数据库集成测试）。额外使用两个临时账号在运行中的应用完成真实 HTTP 验收：注册登录、评分、一级评论与回复、自赞精确提示、一级评论点赞 / 取消、回复点赞、热度 / 时间排序切换及评分展示均通过；临时数据已清理。
+- 评论分页与楼中楼修改（2026-12-28）：项目编译成功，31 个不依赖数据库的单元测试全部通过；其中评论服务 8 个测试覆盖内容校验、归属删除、一级评论页码钳制、3 条回复预览、回复分页、回复一级评论 / 回复子回复和无效回复目标。本轮未执行数据库迁移、真实 MySQL 集成测试或浏览器验收。
+- 此前验证记录（2026-12-27）：34 个测试全部通过（26 个单元测试 + 8 个连接真实 `gameatlas` 的集成测试）。管理员相关单元测试覆盖管理员权限、禁止修改自己角色、禁止降级最后一个管理员、禁止禁用自己，以及游戏表单的 slug、类型、评分和强调色校验；集成测试需要 MySQL 已初始化。
 - 测试环境说明：`src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker` 使用 subclass mock maker，避免在 JDK 26 + 中文用户名目录下 Mockito inline mock maker 自助挂载失败；本机 JDK 26 直接执行 `mvn test` 已通过。
 - 本地端到端回归（MySQL 8.0.45 + 打包 jar）：注册 → 登录并返回原页面 → 首次评分 → 修改评分 → 发表评论 → 社区 API → 删除自己的评论 → 退出登录；同时验证了跨用户删除被拒绝、缺失 CSRF token 返回 403、评论 HTML 转义。
 - 管理员端到端回归：管理员登录 → 新增游戏（含类型、平台、标签、开发商、发行商、主创和 MC / IGN 评分）→ 公开详情页出现 → 编辑标题和评分 → 修改用户角色 → 禁用 / 启用用户 → 普通用户访问 `/admin` 得到 403 → 管理员删除任意评论 → 删除游戏并验证公开页面 404。
@@ -502,7 +511,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\init-database.ps1
 # 已有数据库只补新表，不重跑种子数据
 powershell -ExecutionPolicy Bypass -File .\scripts\init-database.ps1 -SchemaOnly
 
-# 跑测试（8 个集成测试需要已初始化的 MySQL）
+# 跑测试（9 个集成测试需要已初始化的 MySQL）
 mvn test
 
 # 开发模式启动

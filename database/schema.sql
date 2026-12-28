@@ -248,12 +248,97 @@ CREATE TABLE IF NOT EXISTS user_comment (
   id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   game_id         BIGINT UNSIGNED NOT NULL,
   user_id         BIGINT UNSIGNED NOT NULL,
+  parent_id       BIGINT UNSIGNED DEFAULT NULL COMMENT '所属一级评论 ID；一级评论为 NULL，所有楼中楼回复共用同一 parent_id',
+  reply_to_id     BIGINT UNSIGNED DEFAULT NULL COMMENT '直接回复的评论 ID，用于展示回复 @用户',
   content         VARCHAR(1000)   NOT NULL COMMENT '评论正文，展示时由模板转义',
   created_at      TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at      TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_user_comment_game (game_id, created_at),
   KEY idx_user_comment_user (user_id, created_at),
+  KEY idx_user_comment_parent (parent_id, created_at, id),
+  KEY idx_user_comment_reply_to (reply_to_id),
   CONSTRAINT fk_user_comment_game FOREIGN KEY (game_id) REFERENCES game (id) ON DELETE CASCADE,
-  CONSTRAINT fk_user_comment_user FOREIGN KEY (user_id) REFERENCES app_user (id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='玩家评论';
+  CONSTRAINT fk_user_comment_user FOREIGN KEY (user_id) REFERENCES app_user (id) ON DELETE CASCADE,
+  CONSTRAINT fk_user_comment_parent FOREIGN KEY (parent_id) REFERENCES user_comment (id) ON DELETE CASCADE,
+  CONSTRAINT fk_user_comment_reply_to FOREIGN KEY (reply_to_id) REFERENCES user_comment (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='玩家评论与楼中楼回复';
+
+-- 兼容旧数据库：补齐回复字段、索引和外键；已有评论的 parent_id 保持 NULL，自动成为一级评论。
+SET @user_comment_parent_exists := (
+  SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user_comment' AND COLUMN_NAME = 'parent_id'
+);
+SET @user_comment_parent_sql := IF(@user_comment_parent_exists = 0,
+  'ALTER TABLE user_comment ADD COLUMN parent_id BIGINT UNSIGNED DEFAULT NULL COMMENT ''所属一级评论 ID'' AFTER user_id',
+  'SELECT 1');
+PREPARE user_comment_parent_stmt FROM @user_comment_parent_sql;
+EXECUTE user_comment_parent_stmt;
+DEALLOCATE PREPARE user_comment_parent_stmt;
+
+SET @user_comment_reply_to_exists := (
+  SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user_comment' AND COLUMN_NAME = 'reply_to_id'
+);
+SET @user_comment_reply_to_sql := IF(@user_comment_reply_to_exists = 0,
+  'ALTER TABLE user_comment ADD COLUMN reply_to_id BIGINT UNSIGNED DEFAULT NULL COMMENT ''直接回复的评论 ID'' AFTER parent_id',
+  'SELECT 1');
+PREPARE user_comment_reply_to_stmt FROM @user_comment_reply_to_sql;
+EXECUTE user_comment_reply_to_stmt;
+DEALLOCATE PREPARE user_comment_reply_to_stmt;
+
+SET @user_comment_parent_index_exists := (
+  SELECT COUNT(*) FROM information_schema.STATISTICS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user_comment' AND INDEX_NAME = 'idx_user_comment_parent'
+);
+SET @user_comment_parent_index_sql := IF(@user_comment_parent_index_exists = 0,
+  'ALTER TABLE user_comment ADD KEY idx_user_comment_parent (parent_id, created_at, id)',
+  'SELECT 1');
+PREPARE user_comment_parent_index_stmt FROM @user_comment_parent_index_sql;
+EXECUTE user_comment_parent_index_stmt;
+DEALLOCATE PREPARE user_comment_parent_index_stmt;
+
+SET @user_comment_reply_index_exists := (
+  SELECT COUNT(*) FROM information_schema.STATISTICS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user_comment' AND INDEX_NAME = 'idx_user_comment_reply_to'
+);
+SET @user_comment_reply_index_sql := IF(@user_comment_reply_index_exists = 0,
+  'ALTER TABLE user_comment ADD KEY idx_user_comment_reply_to (reply_to_id)',
+  'SELECT 1');
+PREPARE user_comment_reply_index_stmt FROM @user_comment_reply_index_sql;
+EXECUTE user_comment_reply_index_stmt;
+DEALLOCATE PREPARE user_comment_reply_index_stmt;
+
+SET @user_comment_parent_fk_exists := (
+  SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS
+  WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'user_comment'
+    AND CONSTRAINT_NAME = 'fk_user_comment_parent' AND CONSTRAINT_TYPE = 'FOREIGN KEY'
+);
+SET @user_comment_parent_fk_sql := IF(@user_comment_parent_fk_exists = 0,
+  'ALTER TABLE user_comment ADD CONSTRAINT fk_user_comment_parent FOREIGN KEY (parent_id) REFERENCES user_comment (id) ON DELETE CASCADE',
+  'SELECT 1');
+PREPARE user_comment_parent_fk_stmt FROM @user_comment_parent_fk_sql;
+EXECUTE user_comment_parent_fk_stmt;
+DEALLOCATE PREPARE user_comment_parent_fk_stmt;
+
+SET @user_comment_reply_fk_exists := (
+  SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS
+  WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'user_comment'
+    AND CONSTRAINT_NAME = 'fk_user_comment_reply_to' AND CONSTRAINT_TYPE = 'FOREIGN KEY'
+);
+SET @user_comment_reply_fk_sql := IF(@user_comment_reply_fk_exists = 0,
+  'ALTER TABLE user_comment ADD CONSTRAINT fk_user_comment_reply_to FOREIGN KEY (reply_to_id) REFERENCES user_comment (id) ON DELETE SET NULL',
+  'SELECT 1');
+PREPARE user_comment_reply_fk_stmt FROM @user_comment_reply_fk_sql;
+EXECUTE user_comment_reply_fk_stmt;
+DEALLOCATE PREPARE user_comment_reply_fk_stmt;
+
+CREATE TABLE IF NOT EXISTS comment_like (
+  comment_id      BIGINT UNSIGNED NOT NULL COMMENT '被点赞的一级评论或回复 ID',
+  user_id         BIGINT UNSIGNED NOT NULL COMMENT '点赞用户 ID',
+  created_at      TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (comment_id, user_id),
+  KEY idx_comment_like_user (user_id, comment_id),
+  CONSTRAINT fk_comment_like_comment FOREIGN KEY (comment_id) REFERENCES user_comment (id) ON DELETE CASCADE,
+  CONSTRAINT fk_comment_like_user FOREIGN KEY (user_id) REFERENCES app_user (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='玩家评论点赞，每个用户对每条评论最多一条';

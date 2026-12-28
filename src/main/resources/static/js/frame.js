@@ -463,6 +463,11 @@
     function onDocumentSubmit(event) {
         const form = event.target;
         if (!(form instanceof HTMLFormElement) || event.defaultPrevented) return;
+        if (form.classList.contains('comment-like') && form.dataset.selfLike === 'true') {
+            event.preventDefault();
+            window.alert('不能给自己点赞');
+            return;
+        }
         const method = (form.getAttribute('method') || 'get').toLowerCase();
         if (method !== 'get') return;
         const target = form.getAttribute('target');

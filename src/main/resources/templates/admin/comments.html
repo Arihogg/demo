@@ -26,6 +26,8 @@
             <article class="admin-comment-card" th:each="comment : ${comments}">
                 <header>
                     <strong th:text="${comment.username}">玩家</strong>
+                    <span class="admin-comment-kind" th:if="${comment.parentId != null}"
+                          th:text="${comment.replyToUsername == null ? '楼中楼回复' : '回复 @' + comment.replyToUsername}">楼中楼回复</span>
                     <span th:text="${comment.createdAtText}">2026-12-27 17:00</span>
                     <a th:href="@{/games/{slug}(slug=${comment.gameSlug})}" th:text="${comment.gameTitle}">艾尔登法环</a>
                 </header>

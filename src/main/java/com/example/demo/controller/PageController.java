@@ -3,9 +3,11 @@ package com.example.demo.controller;
 import com.example.demo.dto.ActiveFilterView;
 import com.example.demo.dto.CatalogFilterOptions;
 import com.example.demo.dto.CatalogPageView;
+import com.example.demo.dto.CommentView;
 import com.example.demo.dto.FilterOption;
 import com.example.demo.dto.GameCommunityView;
 import com.example.demo.dto.GameDetailView;
+import com.example.demo.dto.PageResult;
 import com.example.demo.dto.RatingSummary;
 import com.example.demo.model.Game;
 import com.example.demo.model.GameFilter;
@@ -95,17 +97,26 @@ public class PageController {
     }
 
     @GetMapping("/games/{slug}")
-    public String gameDetail(@PathVariable String slug, Authentication authentication, Model model) {
+    public String gameDetail(@PathVariable String slug,
+                             @RequestParam(defaultValue = "1") int commentPage,
+                             @RequestParam(required = false) Long replyThread,
+                             @RequestParam(defaultValue = "1") int replyPage,
+                             @RequestParam(defaultValue = CommentService.SORT_HOT) String commentSort,
+                             Authentication authentication,
+                             Model model) {
         GameDetailView detail = gameService.getDetail(slug);
         Game game = detail.getGame().getGame();
 
         Long userId = userService.currentUserId(authentication);
         RatingSummary summary = ratingService.getSummary(game.getId());
+        PageResult<CommentView> comments = commentService.getCommentPage(
+                game.getId(), userId, commentPage, replyThread, replyPage, commentSort);
         GameCommunityView community = new GameCommunityView();
         community.setAverageRating(summary.getAverageRating());
         community.setRatingCount(summary.getRatingCount());
         community.setMyRating(ratingService.getUserScore(game.getId(), userId));
-        community.setComments(commentService.getComments(game.getId()));
+        community.applyCommentPage(comments);
+        community.setCommentSort(commentSort);
 
         model.addAttribute("detail", detail);
         model.addAttribute("community", community);
