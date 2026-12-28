@@ -366,10 +366,7 @@
                                                 <strong th:text="${reply.username}">玩家</strong>
                                                 <time th:text="${reply.createdAtText}">2026-12-27 16:01</time>
                                             </header>
-                                            <p class="comment-content">
-                                                <span class="reply-target" th:if="${reply.replyToUsername != null}">回复 <strong th:text="|@${reply.replyToUsername}|">@玩家</strong></span>
-                                                <span th:text="${reply.content}">回复内容。</span>
-                                            </p>
+                                            <p class="comment-content"><span class="reply-target" th:if="${reply.replyToUsername != null}">回复 <strong th:text="|@${reply.replyToUsername}|">@玩家</strong></span><span class="reply-content" th:text="${reply.content}">回复内容。</span></p>
                                             <div class="comment-actions">
                                                 <form class="comment-like" th:if="${currentUsername != null}"
                                                       th:action="@{/games/{slug}/comments/{commentId}/like(slug=${game.slug},commentId=${reply.id})}"

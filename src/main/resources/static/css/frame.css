@@ -1541,8 +1541,8 @@ main { view-transition-name: frame-main; }
 .comments-head-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 10px 14px; }
 .comment-sort { display: inline-flex; align-items: center; min-height: 36px; color: var(--cobalt); font-size: 11px; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .comment-sort:hover { color: var(--ink); }
-.comment-meta { flex-wrap: wrap; }
-.comment-author-rating { color: var(--cobalt); font-size: 9.5px; font-weight: 700; letter-spacing: .02em; }
+.comment-meta { flex-wrap: wrap; gap: 7px 11px; }
+.comment-author-rating { color: var(--cobalt); font-size: 10px; font-weight: 700; letter-spacing: .02em; }
 .comment-like { display: inline-flex; flex: none; margin: 0; }
 .comment-like button,
 .comment-like--login {
@@ -1558,9 +1558,39 @@ main { view-transition-name: frame-main; }
 .comment-like--login:focus-visible,
 .comment-sort:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; }
 
+/* 一级评论与回复使用相同的正文比例，仅以缩进区分层级。 */
+.comment-card { padding: 18px 0; }
+.comment-card > .comment-meta strong { font-size: 13px; }
+.comment-meta time { font-size: 10px; }
+.comment-card > .comment-content,
+.reply-card .comment-content {
+    margin-top: 7px; padding: 0; font-size: 14px; line-height: 1.8;
+}
+.comment-actions { gap: 0 18px; margin-top: 3px; }
+.comment-actions .comment-like button,
+.comment-actions .comment-like--login,
+.comment-actions .comment-delete button,
+.comment-actions .reply-composer > summary { min-height: 34px; }
+.reply-thread { margin: 5px 0 0 30px; padding-left: 0; border-left: 0; }
+.reply-list { padding: 0; background: transparent; }
+.reply-card { padding: 10px 0; border-bottom: 0; }
+.reply-card .comment-meta strong { font-size: 12px; }
+.reply-card .comment-content { margin-top: 5px; white-space: normal; }
+.reply-card .reply-content { white-space: pre-wrap; }
+.reply-expand { min-height: 36px; }
+.reply-thread-status { min-height: 36px; }
+.reply-thread-status a { min-height: 36px; }
+
 @media (max-width: 640px) {
     .comments-head { align-items: flex-start; }
     .comments-head-actions { flex-direction: column-reverse; align-items: flex-end; gap: 2px; }
     .comment-sort { min-height: 40px; }
     .comment-author-rating { font-size: 10px; }
+    .comment-card > .comment-content,
+    .reply-card .comment-content { padding-bottom: 0; font-size: 14px; }
+    .reply-thread { margin-left: 16px; padding-left: 0; }
+    .comment-actions .comment-like button,
+    .comment-actions .comment-like--login,
+    .comment-actions .comment-delete button,
+    .comment-actions .reply-composer > summary { min-height: 44px; }
 }
